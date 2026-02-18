@@ -1,0 +1,21 @@
+{
+  "name": "pocket-support-assistant",
+  "version": "1.0.0",
+  "description": "AI-powered support assistant for Pocket (HeyPocket) — generates accurate email drafts and quick answers from a knowledge base of real support conversations.",
+  "main": "rag/server.js",
+  "scripts": {
+    "start": "node rag/server.js",
+    "index": "node rag/index-data.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.2.1",
+    "openai": "^6.22.0"
+  }
+}

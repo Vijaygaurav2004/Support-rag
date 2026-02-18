@@ -1,0 +1,184 @@
+POCKET INTERNAL TECHNICAL SUPPORT ONBOARDING GUIDE
+====================================================
+
+COMMON TYPES OF ISSUES IN POCKET SUPPORT
+
+Wi-Fi & Connectivity Issues (Sync Failures)
+Problems connecting the Pocket device to Wi-Fi or syncing data (e.g. "Unable to join Wi-Fi network" errors, sync stalling at a percentage).
+
+Firmware Update Problems
+Can be both Wi-Fi firmware and MCU firmware. Wi-Fi firmware v6 update failing is extremely common.
+
+Recording & Audio Issues
+Errors with recorded conversations (recordings not showing up in app, audio cutting out, or not processing). Some are software bugs (needing fixes), others might be usage issues (like very long recordings). Confirm if the device was used correctly, and if the app shows errors, then guide the user or escalate if it's a bug.
+
+Transcription & Summary Errors
+Speech-to-text transcription, summaries can have errors: speakers misidentified, summaries failing, or timing out. When multiple users report the same, it indicates a bug. Acknowledge it and reassure the user the team is working on a fix. Sometimes a workaround (like regenerating the summary later) can help temporarily.
+
+Calendar Integration Problems
+Issues syncing Pocket with calendar services (e.g., Google/Apple Calendar events not showing, or not syncing). Often the fix is to adjust settings (e.g., enabling specific calendars in Manage Calendar Accounts). Example fix: Home > Calendar icon > Manage calendar accounts to add missing calendars. If sync still fails after correct setup, treat as bug and escalate.
+NOTE: Outlook Calendar is NOT supported yet. Direct users to feedback.heypocket.com to upvote the feature request.
+NOTE: Google Calendar re-sync after removing and re-adding is a known bug on our side.
+
+Account & Login Issues
+Login failures, account pairing/unpairing (device paired to wrong or deleted account), changing account email. Basic steps: check password reset, verify user's account status, guide how to reset or unpair. Complex problems require ops/admin support (escalate if needed).
+NOTE: Apple Sign-In creates private relay emails. Users may not know their actual account email.
+
+Hardware & Device Issues
+Physical or hardware-related problems (device won't turn on, buttons not working, lost device). Basic troubleshooting: ensure device is charged, perform a hard reset if possible. If a device truly won't power on or has a hardware fault, escalate for replacement approval.
+IMPORTANT: Always ask for a video before confirming hardware fault.
+
+App Bugs & Performance
+General app software bugs or poor performance (app crashes, slow operation, features "not working"). First, confirm latest app version and try restarting. If known bug, acknowledge and let them know it's being fixed. If not known, gather details (steps to reproduce, screenshots) and report internally.
+
+General Usage Questions
+Users often ask "how do I...?" These aren't bugs but learning gaps. Provide step-by-step guidance. Always address patiently, common for new users.
+
+TROUBLESHOOTING GUIDELINES
+
+Wi-Fi Sync/Firmware Issue Steps:
+1. Restart the app – close it completely, then reopen and retry.
+2. Stay close to the device – keep your phone near the Pocket Wi-Fi.
+3. Disable mobile hotspot – turn it off if it's active.
+4. Enable location services – the app may need it for Wi-Fi discovery.
+5. Turn off battery saver mode – it can interfere with background processes.
+6. Keep the app in the foreground – don't minimize it for at least 30 seconds during connection.
+7. Forget Pocket Wifi - go to Wi-Fi settings → Saved networks, find the network starting with "PKT," tap Forget, then try connecting again.
+8. Disable VPN – if a VPN is on, turn it off before retrying.
+
+Audio Not Showing Up in Syncing:
+- Open the Pocket app and pull down on the Recordings tab to manually refresh.
+- Go to the Profile tab, scroll down, and tap on "Check for new Memories"
+- Go to the Profile tab, scroll down, and tap on "Look up Device Files"
+
+Wrong Transcript Issue:
+- Make sure the recording was done in the correct mode — use Conversation Mode for in-person conversations and Call Mode for phone calls.
+- Ask the user for a specific recording name
+- Report it on sheet and tag backend devs
+
+No/Wrong Summary Issue:
+- Make sure the recording was done in the correct mode
+- Ask the user for a specific recording name
+- Report it on the sheet and tag backend devs
+
+Hardware Related Issue:
+- If identified as hardware related issue, ask for a video for confirmation
+- Send the email to hey@heypocket.com as confirmed as hardware issue
+
+HARDWARE RESET STEPS (FACTORY RESET):
+1. Make sure the Pocket device is turned on.
+2. Triple-click the side button — the LED will start blinking red.
+3. Immediately press and hold the side button.
+4. Keep holding until the red blinking stops.
+5. Release the button when the LED returns to breathing blue.
+WARNING: This will erase all unsynced data stored on the device.
+
+SOFT RESET (VIA APP):
+- Go to Settings tab in the Pocket app, scroll to the bottom, and select "Reset Device"
+
+DEVICE NOT TURNING ON TROUBLESHOOTING (FOLLOW THIS EXACT ORDER):
+RULE: Always give troubleshooting steps FIRST. Only ask for a video in a FOLLOW-UP reply if the steps didn't work. NEVER ask for a video in the first reply.
+
+First reply — give these steps:
+1. Try a different USB-C cable and wall adapter (not laptop port)
+2. Leave charging for 15-30 minutes minimum
+3. While plugged in, press and hold side button for 20-25 seconds
+4. Release, wait 5 seconds, press side button once
+
+If user replies saying it still doesn't work — THEN ask for a short video showing:
+- Device connected to power
+- User pressing and holding the button for 20+ seconds
+- Whether any lights appear or not
+Video can be uploaded to Google Drive, iCloud, or Dropbox
+
+CALL MODE USAGE:
+- Pocket uses bone conduction detection for phone calls
+- Device MUST be physically attached to the phone's back
+- Call must be on speakerphone for best results
+- AirPods/Bluetooth headphones will NOT allow Pocket to capture the other person's voice
+- For computer calls (Zoom/Teams) with headphones, use the Pocket Desktop app
+- Desktop app link: https://community.heypocket.com/t/pocket-desktop-app/955/7
+
+USB WEB SYNC (MOST RELIABLE FALLBACK):
+Link: https://feedback.heypocket.com/announcements/what-we-shipped-november-12
+- Plug Pocket into computer with USB-C cable
+- Open Chrome or Edge (Safari won't work)
+- Bypasses both Wi-Fi and Bluetooth entirely
+- Most stable way to transfer recordings
+
+Wi-Fi FIRMWARE UPDATE TROUBLESHOOTING GUIDE (iPhone):
+https://scribehow.com/viewer/Pocket_Wi-Fi_Firmware_Update_Troubleshooting_for_iPhone__9_h32FQ0Q5aPISWoWMhgpw
+
+Wi-Fi SYNC TROUBLESHOOTING GUIDE (iPhone):
+https://scribehow.com/viewer/Pocket_Wi-Fi_Sync_Troubleshooting_for_iPhone__bFnTB1VNRn2eTGDBAafGTw
+
+COMMON EMAIL TEMPLATES
+
+Information Request:
+Hi {name},
+To help us investigate this, could you please share:
+Your phone model and OS
+The Pocket app version (Profile Tab)
+Firmware Versions (Profile Tab)
+A short screen recording or screenshot showing what happens
+Once I have that, I'll escalate this for deeper testing and get back to you quickly.
+
+Issue Confirmed / Bug Logged:
+Hi {name},
+You've spotted a known issue, thank you for flagging it. The team is already working on a fix, and we'll notify you once the new version is live.
+For now, updating to the latest build and restarting both your app and Pocket device can often help minimize the issue.
+
+Subscription or Plan Questions:
+Hi {name},
+The plan names you're seeing ("Recharge" and "Pro") refer to the same subscription. To avoid billing mix-ups, we recommend subscribing directly through the app — that keeps everything tied to your account automatically or you can email us and we can activate your subscription.
+
+Device / Hardware Troubleshooting:
+Hi {name},
+Sorry this happened. Based on your description, this may be a hardware issue. Try this quick reset sequence:
+Press and hold the side button until the light blinks red, then release.
+Reconnect it in the app.
+
+Connection / Sync Issue:
+Hey {handle},
+Thanks for flagging this! We're improving the connection and pairing flow right now.
+In the meantime, make sure both your Pocket app and firmware are updated, and try toggling Airplane Mode before reconnecting.
+
+PAIRING ISSUES (BLUETOOTH):
+1. Make sure Pocket is blinking blue (ready to pair). If not, turn Pocket off/on.
+2. Turn Bluetooth ON and grant the app Bluetooth permission.
+3. Forget any old "Pocket" entries in your phone's Bluetooth list, then re-pair from inside the Pocket app.
+4. Move away from other Bluetooth devices; keep phone within 1–2 ft.
+5. Toggle Airplane Mode ON → OFF.
+
+COMMUNICATION BEST PRACTICES:
+- Use a Warm, Professional Tone
+- Empathize and Apologize Sincerely
+- Be Clear and Concise
+- Stay Positive and Solutions-Focused
+- Personalize and Humanize Your Response
+- Set Expectations & Invite Further Questions
+- Keep It Professional (Even If the Customer Isn't)
+- Double-Check for Accuracy and Tone
+
+IMPORTANT NOTES:
+- Pocket does NOT support Outlook Calendar integration yet
+- Pocket does NOT record WhatsApp, FaceTime, or VoIP calls (OS-level restrictions)
+- Only regular phone calls are supported through the contact mic
+- Subscription cancellations must be done through Apple App Store or Google Play Store, not from within the Pocket app
+- Founding Members get lifetime unlimited minutes + 3 months free Pro
+- Launch Special = same as Founding Member (unlimited minutes, no subscription required)
+- Subscriptions are tied to PURCHASE EMAIL, not the device
+- Apple Sign-In can create private relay emails that don't match purchase email
+- Hardware reset erases ALL unsynced data on device
+- Always warn about data loss before recommending hardware reset
+- Wi-Fi password for Pocket network is NOT user-accessible — app handles it automatically
+- Pocket records fully offline; AI processing (transcription, summaries) requires internet
+- Pocket battery lasts about 4 days of active use
+- Shared links remain active until manually revoked
+- Free tier: recordings auto-delete after 14 days (90 days cloud history)
+- Free and Pro have SAME transcription quality and privacy protections
+- Export formats: TXT, DOCX, PDF
+- Bulk export is Pro-only feature
+- "Describe your change" at bottom of recording allows summary customization
+- Checklist items: long-press → three-dot menu → Delete task
+- Delete recordings: long-press on home page → Delete memory, OR open recording → three dots → Delete recording

@@ -1,0 +1,9 @@
+node_modules/
+.env
+auth.json
+
+# Debug/temp files
+debug-*
+screenshot-*
+expand-*
+test-*

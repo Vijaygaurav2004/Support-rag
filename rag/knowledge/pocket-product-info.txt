@@ -1,0 +1,113 @@
+POCKET PRODUCT INFORMATION & FAQs
+===================================
+Source: https://heypocket.com/
+
+WHAT IS POCKET
+Pocket is a wearable AI personal assistant / thought companion device. It captures conversations, transcribes them, and provides AI-powered summaries, mind maps, and action items. Designed to remove friction of phone apps — no screens, taps, or interruptions.
+
+PRICE & AVAILABILITY
+- Pocket device: $99 (Launch Special, regularly $199)
+- First 30 days of subscription are free (starting after delivery)
+- After that: $19.99/month for Pocket Pro (optional)
+- 1-year warranty
+- 30-day return policy
+- Ships to: United States, Canada, United Kingdom, Australia
+- Orders ship within a few business days with tracking updates
+
+SPECIFICATIONS
+- Languages: 120+ languages supported
+- Storage: 64GB onboard + unlimited cloud
+- Battery life: 4 days of active use
+- MagSafe: Compatible (non-MagSafe phones can use adhesive mount included in order)
+- Recording range: up to 15m / 49ft
+- Microphones: 2 Studio mics + 1 Contact mic (captures phone calls without speaker)
+- Charging Time: 1.5 hours
+- Interfaces: BLE / Wi-Fi / USB-C
+- Size and Weight: 52g (3.4 × 2.2 × 0.2 in / 1.8 oz)
+
+FREE PLAN (LAUNCH SPECIAL) — $0/month
+- Unlimited minutes, transcriptions, summaries, & mind maps
+- 5 clean summary styles
+- 1 smart mind map
+- Meeting reminders
+- Export recordings one by one
+- 90 days of cloud history
+- No subscription required — lifetime core features
+
+POCKET PRO — $19.99/month
+- Everything in free plan, plus:
+- Ask Pocket anything
+- AI speaker labels & separation
+- 100+ summary styles
+- 4 advanced mind maps
+- Advanced AI models selection
+- Home screen widgets
+- Bulk export in any format
+- Unlimited cloud history
+- Early access to new features
+
+AI FEATURES
+- Powered by GPT-5, Claude, Gemini, and more (model-agnostic)
+- AI summaries: key takeaways in seconds
+- Mind maps: conversation broken into topics and branches
+- Action items: clear next steps pulled out automatically
+- Everything saved, organized, and searchable
+
+FREQUENTLY ASKED QUESTIONS
+
+Q: Why isn't Pocket just an app?
+A: Pocket was created to remove friction, limitations, and interruptions from phone apps. By separating the recording device from your phone, Pocket captures thoughts instantly without screens, taps, incoming calls, or missed moments.
+
+Q: How do I start a recording?
+A: Press the side button. Recording starts instantly with light indicator and vibration. Press again to stop.
+
+Q: Can I use Pocket offline?
+A: Yes. Records offline and stores audio on-device. Syncs and generates summaries when back online.
+
+Q: Does Pocket capture phone calls and in-person conversations?
+A: Yes. Dual studio microphones for in-person audio, and contact microphone for private phone calls when placed on back of phone.
+
+Q: Is Pocket compatible with iOS and Android?
+A: Yes. Works with iOS and Android, plus a web app.
+
+Q: Do I need MagSafe?
+A: No. MagSafe-compatible, but non-MagSafe phones can use the optional adhesive mount included in order.
+
+Q: How far can Pocket record?
+A: Up to about 15 meters depending on environment.
+
+Q: Is my data secure?
+A: Yes. Encrypted storage, secure cloud syncing, privacy-focused. Data never sold or shared. SOC 2 Type 1, SOC 2 Type II, and HIPAA compliant. Military-grade security.
+
+Q: Where are files stored?
+A: Recordings stored on Pocket (64GB). During onboarding can choose local-only storage (Pocket + phone, no cloud sync).
+
+Q: What if I lose Pocket?
+A: Nothing lost. Recordings stay in cloud account, sign in from any device. Only your account can access them.
+
+Q: What is the return policy?
+A: 30 days from delivery. Email hey@heypocket.com for instructions.
+
+Q: What if something arrives damaged?
+A: Covered by 1-year warranty. Contact support for replacement.
+
+Q: How to set up bulk order for company?
+A: Book a call: https://meetings-eu1.hubspot.com/gabriel-dymowski/pocket-business-meeting
+
+SECURITY & COMPLIANCE
+- SOC 2 Type 1 certified
+- SOC 2 Type II certified
+- HIPAA compliant
+- End-to-end encryption
+- Enterprise-grade security
+- Privacy-focused — data never sold or shared
+- Local-only storage option available
+
+COMPANY
+- Open Vision Engineering Inc.
+- 945 Market St, San Francisco, CA 94103
+- Email: hey@heypocket.com
+- Accounts: accounts@heypocket.com
+- Instagram: @heypocketai
+- Community: https://community.heypocket.com/
+- Website: https://heypocket.com/

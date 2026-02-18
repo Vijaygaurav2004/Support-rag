@@ -1,0 +1,207 @@
+POCKET OFFICIAL GUIDE — COMPLETE KNOWLEDGE BASE
+=================================================
+
+DOWNLOAD THE APP
+- iPhone (App Store): https://apps.apple.com/us/app/pocket-ai-personal-assistant/id6746845735
+- Android (Google Play): https://play.google.com/store/apps/details?id=com.heypocket.app
+- Tip: If search shows many "Pocket" apps, use the links above to get the correct one.
+
+IMPORTANT: Use the same email you used to purchase Pocket when signing into the app. Subscriptions are tied to your purchase email, not the device.
+
+PAIR YOUR POCKET
+- Pocket ships in sleep mode.
+- Press and hold the side button for 5 seconds to turn on.
+- The light begins blinking blue = ready to pair with the app.
+- If the light doesn't turn on, charge for 10 minutes and try again.
+
+SIGN IN TO THE APP
+- Open the Pocket app.
+- Choose Continue with Google/Apple or Use email.
+- If you use email, you'll receive a one-time password (OTP). Copy it into the app to sign in.
+- You'll be asked a few quick questions (like your role) to personalize your experience.
+
+PERMISSIONS TO ALLOW
+- Bluetooth (connects your Pocket)
+- Wi-Fi (syncs and updates)
+- Location (helps with device discovery on some phones)
+- Notifications (so you don't miss summaries and updates)
+- You can also connect Google Calendar to link meetings with recordings.
+
+LANGUAGE SETTINGS
+- Select the language you speak most often. Used for transcriptions and AI summaries.
+- Change anytime in Settings → Summary Language.
+
+PAIR THE DEVICE
+- Make sure Pocket's light is blinking blue.
+- When you see your Pocket in the app, select it.
+- The light turns solid blue = paired and ready.
+- If you see multiple devices, pick the one matching your device color or turn off the other one until pairing is done.
+
+SLIDER SWITCH (RECORDING MODES)
+- Slider DOWN = Conversation mode (default) — for meetings, conversations, personal notes
+- Slider UP = Call mode — for phone calls without speakerphone (attach to back of phone)
+- After a call, stop recording and switch DOWN to Conversation. Call mode's contact mic is ultra-sensitive and can pick up surface noise.
+
+VOICE PRINT (OPTIONAL)
+- Helps Pocket recognize your voice in future recordings.
+- Tap "Start voice print" in the app.
+- Read the sample lines on screen.
+- Recording stops automatically and sample is uploaded for processing.
+- Can skip and set up later in Settings → Regenerate voice print.
+
+HOW TO RECORD
+- Quick click side button once: starts recording (amber light)
+- Quick click again: stops recording (blue light)
+- Long press (5 seconds): turns Pocket on/off
+
+CALL MODE CHECKLIST
+1. Slide switch UP (Call Mode)
+2. Start your call
+3. Click the main button once to start recording (amber light)
+4. Click again to stop (blue light)
+5. Slide switch DOWN to return to Normal Mode
+
+SYNC RECORDINGS
+- If Pocket was connected while recording: recording appears automatically, processing starts.
+- If Pocket wasn't connected: Open app with Pocket nearby → auto-connects via Bluetooth → Tap Sync (top-right) → recordings import and process automatically.
+
+WIFI QUICK SYNC (FOR LARGE FILES)
+- Make sure Pocket is connected in the app
+- Tap "Uploading Files"
+- Choose "Connect to Pocket's Wi-Fi"
+- Let the transfer complete (faster than Bluetooth)
+
+AFTER RECORDING — WHAT YOU GET
+- A summary of the conversation
+- Main points and important next steps
+- Mind map view of conversations
+
+STATUS LED LIGHT REFERENCE
+- Blinking blue: Ready to pair (searching for app)
+- Solid blue: Paired and ready (idle/standby)
+- Solid amber: Recording
+- Blinking green: Charging
+- Solid green: Fully charged
+- Green/Amber/Red (after double-pressing side button): Battery level check
+  - Green = full
+  - Amber = about half
+  - Red = low
+- Blinking red (during reset flow): Reset triggered
+- Blinking purple: Firmware update in progress
+- No light: Off or asleep
+
+INTERACTIONS
+- Turn on/off: Hold side button 5 seconds
+- Start/stop recording: Quick click side button
+- Battery check: Double-press side button
+
+TROUBLESHOOTING — QUICK CHECKS (FIX MOST PROBLEMS)
+1. Charge Pocket for 15+ minutes, then try again.
+2. Restart Pocket: hold side button 5 seconds to turn off, wait 10 seconds, turn on (hold 5 seconds).
+3. Restart your phone and force-quit/reopen the Pocket app.
+4. Update the app from the App Store / Play Store.
+5. Turn Bluetooth OFF → ON and Wi-Fi OFF → ON on your phone.
+
+CAN'T SIGN IN / OTP NOT RECEIVED
+- Check spam/junk for the code.
+- Tap "Resend code" after 30 seconds.
+- Sign in with the same email used at checkout (subscriptions tied to purchase email).
+- Try a secondary sign-in method (Apple/Google) with the same purchase email.
+
+DEVICE WON'T TURN ON
+- Charge with a known-good USB-C cable & adapter.
+- Try a different outlet/adapter.
+- Hold the side button for 5 seconds to power on.
+- If no LED ever shows, leave it charging for 30 minutes and try again.
+
+PAIRING SCREEN STUCK (SOLID BLUE BUT APP DOESN'T ADVANCE)
+1. On all phones where logged into Pocket, force-close the app.
+2. Hardware Reset: Triple-click side button → LED blinks red → Press and hold while blinking red → Release when red stops → LED returns to breathing blue.
+3. Reopen app and pair again. Stay on pairing screen, don't switch apps.
+4. If stalls again: toggle Bluetooth off/on or reboot phone, repeat steps 1-3.
+Why it happens: app connects (device goes solid blue) but UI doesn't progress. Hardware reset + app restart clears it.
+
+CAN'T PAIR / APP DOESN'T SEE POCKET (BLUETOOTH)
+1. Make sure Pocket is blinking blue (ready to pair). If not, turn off/on.
+2. Turn Bluetooth ON and grant app Bluetooth permission.
+3. Forget any old "Pocket" entries in phone's Bluetooth list, re-pair from inside the Pocket app.
+4. Move away from other Bluetooth devices; keep phone within 1-2 ft.
+5. Toggle Airplane Mode ON → OFF.
+
+WIFI QUICK SYNC NOT WORKING
+1. Ensure Wi-Fi is ON and stable; avoid captive portals (hotel/guest Wi-Fi).
+2. Disable VPN, Private Relay, Low Data Mode, or battery saver.
+3. On iOS: allow Local Network permission for Pocket app (Settings → Pocket → enable Local Network & Bluetooth).
+4. Update Pocket's Wi-Fi firmware: app → Profile/Settings → Check for Wi-Fi firmware → install update, then retry Quick Sync.
+- If Wi-Fi Sync hangs: https://scribehow.com/viewer/Pocket_Wi-Fi_Sync_Troubleshooting_for_iPhone__bFnTB1VNRn2eTGDBAafGTw
+- If Wi-Fi firmware update hangs: https://scribehow.com/viewer/Pocket_Wi-Fi_Firmware_Update_Troubleshooting_for_iPhone__9_h32FQ0Q5aPISWoWMhgpw
+
+RECORDINGS WON'T START / BUTTON DOES NOTHING
+- Press side button once; should hear beep and LED turns amber.
+- If no response: restart Pocket (power off/on), then try again.
+- Ensure the app isn't actively updating firmware.
+
+AUDIO TOO QUIET / NOISY
+- Keep Pocket unobstructed (don't cover mics).
+- Reduce wind/noise; avoid rubbing against clothing.
+- Speak toward the device within arm's length.
+- If using a phone case/mount, make sure it isn't blocking mic ports.
+
+TRANSCRIPTS MISSING OR SLOW
+- Confirm internet connectivity.
+- Open the app to trigger upload/processing.
+- Large or long recordings take longer; leave app open in foreground.
+- If used different email, sign in with purchase email.
+- Check community for known issues: https://community.heypocket.com/
+
+SUBSCRIPTION NOT RECOGNIZED
+- Sign in with the email used to buy Pocket (subscriptions follow purchase email).
+- If you used Apple/Google SSO with a different email, sign out and sign in with purchase email.
+- If changed emails after purchase, contact support with proof of purchase.
+
+FIRMWARE UPDATE FAILED / STUCK
+- Keep Pocket charged and phone near the device.
+- Ensure Bluetooth + Wi-Fi are on; disable VPN.
+- Restart Pocket and the app, then retry the update.
+- Don't leave the app during firmware install.
+
+APP CRASHES OR FREEZES
+- Force-quit and reopen the app.
+- Update to the latest version.
+- Restart your phone.
+- If reproducible, screen-record the steps and send to support.
+
+HARDWARE RESET (FACTORY RESET) STEPS
+1. Close the Pocket mobile app
+2. Triple-click the side button → LED starts blinking red
+3. Immediately press and hold the side button while LED blinks red
+4. Release when red blinking stops → LED returns to breathing blue
+5. Reopen app and re-pair the device
+
+CANCEL SUBSCRIPTION
+iPhone (iOS):
+1. Open Settings on iPhone
+2. Tap your name at the top
+3. Select Subscriptions
+4. Find and tap Pocket
+5. Select Cancel Subscription and confirm
+
+Android:
+1. Open Google Play Store
+2. Tap profile icon (top right)
+3. Payments & subscriptions → Subscriptions
+4. Find Pocket
+5. Cancel subscription and confirm
+
+Note: You'll keep premium access until current billing period ends.
+
+CONTACT SUPPORT
+- Email: hey@heypocket.com
+- Accounts issues: accounts@heypocket.com
+- Community: https://community.heypocket.com/
+- Instagram: https://instagram.com/heypocketai
+- Website: https://heypocket.com/
+- Schedule a Call (Bharat): https://cal.com/bharat-soni-vvigwf/30min
+
+LEGAL NOTE
+Call/phone-audio capture may be restricted in your region. Always obtain consent and check local laws before recording calls.
