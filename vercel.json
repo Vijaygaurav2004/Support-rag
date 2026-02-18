@@ -11,10 +11,5 @@
       "src": "/(.*)",
       "dest": "rag/server.js"
     }
-  ],
-  "functions": {
-    "rag/server.js": {
-      "maxDuration": 60
-    }
-  }
+  ]
 }
