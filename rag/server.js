@@ -38,7 +38,7 @@ app.post("/api/query", async (req, res) => {
   }
 });
 
-// Quick answer endpoint (no email formatting, direct answer)
+// Quick answer endpoint
 app.post("/api/answer", async (req, res) => {
   try {
     const { message } = req.body;
@@ -61,18 +61,28 @@ app.post("/api/answer", async (req, res) => {
   }
 });
 
-// Pre-load the index on startup
-try {
-  loadIndex();
-} catch (err) {
-  console.error(err.message);
-  console.error("Run 'node rag/index-data.js' first to build the index.");
-  process.exit(1);
+// Serve index.html for root
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "index.html"));
+});
+
+// Local development: start the server
+if (require.main === module) {
+  try {
+    loadIndex();
+  } catch (err) {
+    console.error(err.message);
+    console.error("Run 'npm run index' first to build the index.");
+    process.exit(1);
+  }
+
+  app.listen(PORT, () => {
+    console.log(`\n======================================`);
+    console.log(`  Pocket Support Assistant is running!`);
+    console.log(`  Open: http://localhost:${PORT}`);
+    console.log(`======================================\n`);
+  });
 }
 
-app.listen(PORT, () => {
-  console.log(`\n======================================`);
-  console.log(`  Pocket Support RAG is running!`);
-  console.log(`  Open: http://localhost:${PORT}`);
-  console.log(`======================================\n`);
-});
+// Export for Vercel serverless
+module.exports = app;

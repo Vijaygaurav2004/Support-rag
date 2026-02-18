@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "rag/server.js",
+      "use": "@vercel/node"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "rag/server.js"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "rag/public/$1"
+    }
+  ]
+}
