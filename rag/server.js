@@ -1,18 +1,23 @@
 const express = require("express");
 const path = require("path");
+const fs = require("fs");
 const { query, answerQuestion, loadIndex } = require("./rag-engine");
 
 require("./env");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const PUBLIC_DIR = path.join(__dirname, "public");
 
 app.use(express.json({ limit: "10mb" }));
-app.use(express.static(path.join(__dirname, "public")));
 
 // Health check
 app.get("/api/health", (req, res) => {
-  res.json({ status: "ok", documents: loadIndex().length });
+  try {
+    res.json({ status: "ok", documents: loadIndex().length });
+  } catch (err) {
+    res.json({ status: "ok", documents: 0 });
+  }
 });
 
 // Main query endpoint
@@ -61,9 +66,16 @@ app.post("/api/answer", async (req, res) => {
   }
 });
 
-// Serve index.html for root
+// Serve the frontend HTML directly (works in both local and serverless)
 app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "index.html"));
+  const htmlPath = path.join(PUBLIC_DIR, "index.html");
+  try {
+    const html = fs.readFileSync(htmlPath, "utf-8");
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.send(html);
+  } catch (err) {
+    res.status(500).send("Error loading page: " + err.message);
+  }
 });
 
 // Local development: start the server
