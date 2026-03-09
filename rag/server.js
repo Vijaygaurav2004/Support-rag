@@ -23,15 +23,16 @@ app.get("/api/health", (req, res) => {
 // Main query endpoint
 app.post("/api/query", async (req, res) => {
   try {
-    const { message } = req.body;
+    const { message, instructions } = req.body;
     if (!message || message.trim().length < 5) {
       return res.status(400).json({ error: "Message too short" });
     }
 
     console.log(`\nQuery: ${message.substring(0, 100)}...`);
+    if (instructions) console.log(`  Instructions: ${instructions.substring(0, 80)}...`);
     const startTime = Date.now();
 
-    const result = await query(message);
+    const result = await query(message, instructions);
 
     const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
     console.log(`Response generated in ${elapsed}s`);
@@ -46,15 +47,16 @@ app.post("/api/query", async (req, res) => {
 // Quick answer endpoint
 app.post("/api/answer", async (req, res) => {
   try {
-    const { message } = req.body;
+    const { message, instructions } = req.body;
     if (!message || message.trim().length < 5) {
       return res.status(400).json({ error: "Message too short" });
     }
 
     console.log(`\nAnswer: ${message.substring(0, 100)}...`);
+    if (instructions) console.log(`  Instructions: ${instructions.substring(0, 80)}...`);
     const startTime = Date.now();
 
-    const result = await answerQuestion(message);
+    const result = await answerQuestion(message, instructions);
 
     const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
     console.log(`Answer generated in ${elapsed}s`);

@@ -108,7 +108,7 @@ async function searchSimilar(query, topK = TOP_K) {
   return filtered.slice(0, topK).map(({ embedding, ...rest }) => rest);
 }
 
-async function generateResponse(customerMessage, retrievedDocs) {
+async function generateResponse(customerMessage, retrievedDocs, instructions) {
   // Build context from retrieved documents
   let context = "";
   for (let i = 0; i < retrievedDocs.length; i++) {
@@ -263,7 +263,7 @@ USEFUL LINKS (include ONLY when directly relevant to the issue):
       { role: "system", content: systemPrompt },
       {
         role: "user",
-        content: `A customer has sent the following message. Please draft a professional support response based on the reference answers above.\n\nCUSTOMER MESSAGE:\n${customerMessage}`,
+        content: `A customer has sent the following message. Please draft a professional support response based on the reference answers above.${instructions ? `\n\nADDITIONAL INSTRUCTIONS FROM AGENT:\n${instructions}` : ""}\n\nCUSTOMER MESSAGE:\n${customerMessage}`,
       },
     ],
     temperature: 0.3,
@@ -273,7 +273,7 @@ USEFUL LINKS (include ONLY when directly relevant to the issue):
   return response.choices[0].message.content;
 }
 
-async function generateAnswer(question, retrievedDocs) {
+async function generateAnswer(question, retrievedDocs, instructions) {
   let context = "";
   for (let i = 0; i < retrievedDocs.length; i++) {
     const doc = retrievedDocs[i];
@@ -336,7 +336,7 @@ USEFUL LINKS (only if relevant):
       { role: "system", content: systemPrompt },
       {
         role: "user",
-        content: question,
+        content: `${instructions ? `ADDITIONAL INSTRUCTIONS: ${instructions}\n\n` : ""}${question}`,
       },
     ],
     temperature: 0.2,
@@ -346,9 +346,9 @@ USEFUL LINKS (only if relevant):
   return response.choices[0].message.content;
 }
 
-async function answerQuestion(question) {
+async function answerQuestion(question, instructions) {
   const results = await searchSimilar(question);
-  const answer = await generateAnswer(question, results);
+  const answer = await generateAnswer(question, results, instructions);
 
   const conversationRefs = results
     .filter((r) => r.source === "conversation")
@@ -367,9 +367,9 @@ async function answerQuestion(question) {
   };
 }
 
-async function query(customerMessage) {
+async function query(customerMessage, instructions) {
   const results = await searchSimilar(customerMessage);
-  const draftResponse = await generateResponse(customerMessage, results);
+  const draftResponse = await generateResponse(customerMessage, results, instructions);
 
   // For UI references: only show real support conversations (not KB chunks)
   // and show only the top REF_TOP_K most relevant ones
