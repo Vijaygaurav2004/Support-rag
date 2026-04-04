@@ -35,7 +35,7 @@ if (fs.existsSync(envPath)) {
 // ── Configuration ──────────────────────────────────────────────────────────────
 
 const HELPER_BASE = "https://helper-pocket.vercel.app";
-const RAG_BASE = process.env.RAG_URL || "https://support-rag.vercel.app";
+const RAG_BASE = process.env.RAG_URL || "https://support-rag-fdaa.vercel.app";
 const SUPABASE_URL = "https://smgunprpxxaujgixaxlq.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNtZ3VucHJweHhhdWpnaXhheGxxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc0MjcxNzUsImV4cCI6MjA4MzAwMzE3NX0.Q3AJ_f54PtybxRB9jI0fUTq7rt39Zof_iL9tev7FzXE";
 const REQUEST_DELAY_MS = 500;
