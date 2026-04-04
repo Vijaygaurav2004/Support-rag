@@ -19,7 +19,10 @@ if (fs.existsSync(envPath)) {
 }
 
 if (!process.env.OPENAI_API_KEY) {
-  console.error("OPENAI_API_KEY not set. Create a .env file in the project root:");
-  console.error("  echo 'OPENAI_API_KEY=sk-your-key-here' > .env");
-  process.exit(1);
+  console.warn("WARNING: OPENAI_API_KEY not set. Set it in environment variables or .env file.");
 }
+
+if (!process.env.SUPABASE_URL || !process.env.SUPABASE_ANON_KEY) {
+  console.warn("WARNING: SUPABASE_URL or SUPABASE_ANON_KEY not set. Vector search will not work.");
+}
+

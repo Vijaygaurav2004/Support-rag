@@ -1,7 +1,7 @@
 const express = require("express");
 const path = require("path");
 const fs = require("fs");
-const { query, answerQuestion, loadIndex } = require("./rag-engine");
+const { query, answerQuestion, getDocumentCount } = require("./rag-engine");
 
 require("./env");
 
@@ -12,10 +12,12 @@ const PUBLIC_DIR = path.join(__dirname, "public");
 app.use(express.json({ limit: "10mb" }));
 
 // Health check
-app.get("/api/health", (req, res) => {
+app.get("/api/health", async (req, res) => {
   try {
-    res.json({ status: "ok", documents: loadIndex().length });
+    const count = await getDocumentCount();
+    res.json({ status: "ok", documents: count });
   } catch (err) {
+    console.error("Health check error:", err.message);
     res.json({ status: "ok", documents: 0 });
   }
 });
@@ -82,14 +84,6 @@ app.get("/", (req, res) => {
 
 // Local development: start the server
 if (require.main === module) {
-  try {
-    loadIndex();
-  } catch (err) {
-    console.error(err.message);
-    console.error("Run 'npm run index' first to build the index.");
-    process.exit(1);
-  }
-
   app.listen(PORT, () => {
     console.log(`\n======================================`);
     console.log(`  Pocket Support Assistant is running!`);

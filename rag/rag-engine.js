@@ -1,40 +1,61 @@
-const fs = require("fs");
-const path = require("path");
 const OpenAI = require("openai");
 
 require("./env");
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
+const SUPABASE_URL = process.env.SUPABASE_URL;
+const SUPABASE_KEY = process.env.SUPABASE_ANON_KEY;
+
 const EMBEDDING_MODEL = "text-embedding-3-large";
 const CHAT_MODEL = "gpt-4.1-mini";
-const INDEX_FILE = path.join(__dirname, "vector-index.json");
-const TOP_K = 10; // Number of similar docs to retrieve for LLM context
-const REF_TOP_K = 5; // Number of references to show in UI
-const MIN_SIMILARITY = 0.35; // Minimum similarity threshold to include
+const TOP_K = 10;
+const REF_TOP_K = 5;
+const MIN_SIMILARITY = 0.35;
 
-let indexData = null;
+// ─── Supabase helpers ──────────────────────────────────────────
 
-function loadIndex() {
-  if (indexData) return indexData;
-  if (!fs.existsSync(INDEX_FILE)) {
-    throw new Error("Vector index not found. Run: node rag/index-data.js");
+async function supabaseRPC(fnName, params) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fnName}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`,
+    },
+    body: JSON.stringify(params),
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Supabase RPC error (${res.status}): ${text}`);
   }
-  console.log("Loading vector index...");
-  indexData = JSON.parse(fs.readFileSync(INDEX_FILE, "utf-8"));
-  console.log(`Loaded ${indexData.length} documents.`);
-  return indexData;
+
+  return res.json();
 }
 
-function cosineSimilarity(a, b) {
-  let dot = 0, normA = 0, normB = 0;
-  for (let i = 0; i < a.length; i++) {
-    dot += a[i] * b[i];
-    normA += a[i] * a[i];
-    normB += b[i] * b[i];
+async function getDocumentCount() {
+  const res = await fetch(
+    `${SUPABASE_URL}/rest/v1/support_documents?select=id&limit=1`,
+    {
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        Prefer: "count=exact",
+      },
+    }
+  );
+
+  const range = res.headers.get("content-range");
+  if (range) {
+    // Format: "0-0/2735" or "*/2735"
+    const total = range.split("/")[1];
+    return parseInt(total, 10) || 0;
   }
-  return dot / (Math.sqrt(normA) * Math.sqrt(normB));
+  return 0;
 }
+
+// ─── Embedding ─────────────────────────────────────────────────
 
 async function getQueryEmbedding(query) {
   const response = await openai.embeddings.create({
@@ -44,7 +65,8 @@ async function getQueryEmbedding(query) {
   return response.data[0].embedding;
 }
 
-// Extract keywords from query for hybrid boosting
+// ─── Keyword extraction (same as before) ───────────────────────
+
 function getQueryKeywords(query) {
   const topicKeywords = [
     "wifi", "wi-fi", "bluetooth", "pairing", "pair", "sync", "recording",
@@ -70,46 +92,39 @@ function getQueryKeywords(query) {
   return found;
 }
 
-// Compute keyword overlap score (0-1)
-function keywordOverlap(queryKw, docKw) {
-  if (queryKw.length === 0 || docKw.length === 0) return 0;
-  const docSet = new Set(docKw);
-  let matches = 0;
-  for (const kw of queryKw) {
-    if (docSet.has(kw)) matches++;
-  }
-  return matches / queryKw.length;
-}
+// ─── Vector search via Supabase ────────────────────────────────
 
 async function searchSimilar(query, topK = TOP_K) {
-  const index = loadIndex();
   const queryEmbedding = await getQueryEmbedding(query);
   const queryKeywords = getQueryKeywords(query);
 
-  const scored = index.map((doc) => {
-    const semanticScore = cosineSimilarity(queryEmbedding, doc.embedding);
-    const kwScore = keywordOverlap(queryKeywords, doc.keywords || []);
-
-    // Hybrid score: 75% semantic + 25% keyword boost
-    const hybridScore = semanticScore * 0.75 + kwScore * 0.25;
-
-    return {
-      ...doc,
-      semanticScore,
-      kwScore,
-      score: hybridScore,
-    };
+  const results = await supabaseRPC("search_documents", {
+    query_embedding: JSON.stringify(queryEmbedding),
+    query_keywords: queryKeywords,
+    match_count: topK,
+    similarity_threshold: MIN_SIMILARITY,
   });
 
-  // Filter by minimum similarity
-  const filtered = scored.filter((d) => d.score >= MIN_SIMILARITY);
-
-  filtered.sort((a, b) => b.score - a.score);
-  return filtered.slice(0, topK).map(({ embedding, ...rest }) => rest);
+  // Map DB column names back to camelCase for compatibility
+  return results.map((doc) => ({
+    id: doc.id,
+    subject: doc.subject,
+    question: doc.question,
+    answer: doc.answer,
+    answeredBy: doc.answered_by,
+    followUps: doc.follow_ups || [],
+    url: doc.url,
+    source: doc.source,
+    keywords: doc.keywords || [],
+    semanticScore: doc.semantic_score,
+    kwScore: doc.kw_score,
+    score: doc.score,
+  }));
 }
 
+// ─── Response generation (unchanged) ───────────────────────────
+
 async function generateResponse(customerMessage, retrievedDocs, instructions) {
-  // Build context from retrieved documents
   let context = "";
   for (let i = 0; i < retrievedDocs.length; i++) {
     const doc = retrievedDocs[i];
@@ -346,6 +361,8 @@ USEFUL LINKS (only if relevant):
   return response.choices[0].message.content;
 }
 
+// ─── Public API (same interface as before) ─────────────────────
+
 async function answerQuestion(question, instructions) {
   const results = await searchSimilar(question);
   const answer = await generateAnswer(question, results, instructions);
@@ -371,8 +388,6 @@ async function query(customerMessage, instructions) {
   const results = await searchSimilar(customerMessage);
   const draftResponse = await generateResponse(customerMessage, results, instructions);
 
-  // For UI references: only show real support conversations (not KB chunks)
-  // and show only the top REF_TOP_K most relevant ones
   const conversationRefs = results
     .filter((r) => r.source === "conversation")
     .slice(0, REF_TOP_K);
@@ -390,4 +405,4 @@ async function query(customerMessage, instructions) {
   };
 }
 
-module.exports = { loadIndex, searchSimilar, generateResponse, generateAnswer, query, answerQuestion };
+module.exports = { getDocumentCount, searchSimilar, generateResponse, generateAnswer, query, answerQuestion };
