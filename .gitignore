@@ -9,5 +9,3 @@ expand-*
 test-*
 test_scrape_*.json
 support_data.backup-*.json
-rag/vector-index.json
-support_data.json
