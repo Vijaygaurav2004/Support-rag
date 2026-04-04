@@ -20,6 +20,11 @@
       "dest": "rag/server.js"
     }
   ],
+  "functions": {
+    "api/cron/auto-draft.js": {
+      "maxDuration": 60
+    }
+  },
   "crons": [
     {
       "path": "/api/cron/auto-draft",

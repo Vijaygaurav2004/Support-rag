@@ -9,9 +9,15 @@
 
 const { main } = require("../../auto-draft");
 
+// @vercel/node handler format
 module.exports = async function handler(req, res) {
+  // Only allow GET (cron uses GET)
+  if (req.method !== "GET") {
+    return res.status(405).json({ error: "Method not allowed" });
+  }
+
   // Verify cron secret (Vercel sends this automatically for cron jobs)
-  const authHeader = req.headers.authorization;
+  const authHeader = req.headers["authorization"];
   const cronSecret = process.env.CRON_SECRET;
 
   if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
