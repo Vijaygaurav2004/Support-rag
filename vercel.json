@@ -4,12 +4,26 @@
     {
       "src": "rag/server.js",
       "use": "@vercel/node"
+    },
+    {
+      "src": "api/cron/auto-draft.js",
+      "use": "@vercel/node"
     }
   ],
   "routes": [
     {
+      "src": "/api/cron/auto-draft",
+      "dest": "api/cron/auto-draft.js"
+    },
+    {
       "src": "/(.*)",
       "dest": "rag/server.js"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/auto-draft",
+      "schedule": "*/30 * * * *"
     }
   ]
 }

@@ -266,7 +266,7 @@ USEFUL LINKS (include ONLY when directly relevant to the issue):
         content: `A customer has sent the following message. Please draft a professional support response based on the reference answers above.${instructions ? `\n\nADDITIONAL INSTRUCTIONS FROM AGENT:\n${instructions}` : ""}\n\nCUSTOMER MESSAGE:\n${customerMessage}`,
       },
     ],
-    temperature: 0.3,
+    temperature: 0.15,
     max_tokens: 1500,
   });
 
