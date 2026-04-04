@@ -7,7 +7,7 @@ require("./env");
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
 const EMBEDDING_MODEL = "text-embedding-3-large";
-const CHAT_MODEL = "gpt-4o";
+const CHAT_MODEL = "gpt-4.1-mini";
 const INDEX_FILE = path.join(__dirname, "vector-index.json");
 const TOP_K = 10; // Number of similar docs to retrieve for LLM context
 const REF_TOP_K = 5; // Number of references to show in UI

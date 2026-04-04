@@ -5,7 +5,8 @@
   "main": "rag/server.js",
   "scripts": {
     "start": "node rag/server.js",
-    "index": "node rag/index-data.js"
+    "index": "node rag/index-data.js",
+    "scrape": "node scrape.js"
   },
   "engines": {
     "node": ">=18.0.0"
