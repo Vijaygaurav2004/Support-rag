@@ -4,30 +4,36 @@
  * Triggered every 30 minutes by Vercel Cron.
  * Fetches open threads, generates RAG drafts, saves them.
  *
- * Protected by CRON_SECRET to prevent unauthorized access.
+ * Protected by CRON_SECRET (mandatory) to prevent unauthorized access.
  */
 
 const { main } = require("../../auto-draft");
 
-// @vercel/node handler format
 module.exports = async function handler(req, res) {
-  // Only allow GET (cron uses GET)
   if (req.method !== "GET") {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  // Verify cron secret (Vercel sends this automatically for cron jobs)
-  const authHeader = req.headers["authorization"];
   const cronSecret = process.env.CRON_SECRET;
+  if (!cronSecret) {
+    console.error("CRON_SECRET is not configured — refusing to run without auth");
+    return res.status(500).json({ error: "CRON_SECRET not configured" });
+  }
 
-  if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
+  const authHeader = req.headers["authorization"];
+  if (authHeader !== `Bearer ${cronSecret}`) {
     return res.status(401).json({ error: "Unauthorized" });
   }
 
   console.log(`[${new Date().toISOString()}] Auto-draft cron triggered`);
 
   try {
-    const result = await main();
+    const result = await main({
+      dryRun: false,
+      verbose: false,
+      processAll: false,
+      limitCount: null,
+    });
 
     res.status(200).json({
       success: true,

@@ -9,7 +9,7 @@
       "src": "api/cron/auto-draft.js",
       "use": "@vercel/node",
       "config": {
-        "maxDuration": 60
+        "maxDuration": 300
       }
     }
   ],
@@ -21,12 +21,6 @@
     {
       "src": "/(.*)",
       "dest": "rag/server.js"
-    }
-  ],
-  "crons": [
-    {
-      "path": "/api/cron/auto-draft",
-      "schedule": "*/30 * * * *"
     }
   ]
 }

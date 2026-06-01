@@ -28,9 +28,26 @@ const PAGE_SIZE = 25; // Helper returns 25 conversations per page
 const REQUEST_DELAY_MS = 200; // Delay between API calls to avoid rate limiting
 const MAX_RETRIES = 3;
 
-// Supabase config for auto-refreshing tokens
-const SUPABASE_URL = "https://smgunprpxxaujgixaxlq.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNtZ3VucHJweHhhdWpnaXhheGxxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc0MjcxNzUsImV4cCI6MjA4MzAwMzE3NX0.Q3AJ_f54PtybxRB9jI0fUTq7rt39Zof_iL9tev7FzXE";
+// Load .env for Supabase config
+const envPath = path.join(__dirname, ".env");
+if (fs.existsSync(envPath)) {
+  const lines = fs.readFileSync(envPath, "utf-8").split("\n");
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    const eqIdx = trimmed.indexOf("=");
+    if (eqIdx === -1) continue;
+    const key = trimmed.substring(0, eqIdx).trim();
+    const value = trimmed.substring(eqIdx + 1).trim().replace(/^["']|["']$/g, "");
+    if (!process.env[key]) process.env[key] = value;
+  }
+}
+
+// Helper Pocket's Supabase project (for auth refresh)
+const HELPER_SUPABASE_URL = process.env.HELPER_SUPABASE_URL || "https://smgunprpxxaujgixaxlq.supabase.co";
+const HELPER_SUPABASE_ANON_KEY = process.env.HELPER_SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNtZ3VucHJweHhhdWpnaXhheGxxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc0MjcxNzUsImV4cCI6MjA4MzAwMzE3NX0.Q3AJ_f54PtybxRB9jI0fUTq7rt39Zof_iL9tev7FzXE";
+const HELPER_SUPABASE_REF = HELPER_SUPABASE_URL.match(/https:\/\/([^.]+)/)?.[1] || "smgunprpxxaujgixaxlq";
+const COOKIE_NAME = `sb-${HELPER_SUPABASE_REF}-auth-token`;
 
 // Mutable cookie header (gets updated on token refresh)
 let currentCookieHeader = null;
@@ -108,7 +125,8 @@ function loadAuthCookie() {
 
 function getRefreshTokenFromCookie(cookieHeader) {
   try {
-    const match = cookieHeader.match(/sb-smgunprpxxaujgixaxlq-auth-token=(base64-[^;]+)/);
+    const regex = new RegExp(`${COOKIE_NAME}=(base64-[^;]+)`);
+    const match = cookieHeader.match(regex);
     if (!match) return null;
     const decoded = Buffer.from(match[1].replace('base64-', ''), 'base64').toString();
     const parsed = JSON.parse(decoded);
@@ -128,11 +146,11 @@ async function refreshSupabaseToken(cookieHeader) {
   console.log("\n🔄 Refreshing Supabase token...");
 
   try {
-    const response = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+    const response = await fetch(`${HELPER_SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "apikey": SUPABASE_ANON_KEY,
+        "apikey": HELPER_SUPABASE_ANON_KEY,
       },
       body: JSON.stringify({ refresh_token: refreshToken }),
     });
@@ -147,13 +165,13 @@ async function refreshSupabaseToken(cookieHeader) {
 
     // Update auth.json with new token
     const auth = JSON.parse(fs.readFileSync(AUTH_FILE, "utf-8"));
-    const helperCookie = auth.cookies.find(c => c.name === "sb-smgunprpxxaujgixaxlq-auth-token");
+    const helperCookie = auth.cookies.find(c => c.name === COOKIE_NAME);
     if (helperCookie) {
       helperCookie.value = newCookieValue;
       fs.writeFileSync(AUTH_FILE, JSON.stringify(auth, null, 2));
     }
 
-    const newCookieHeader = `sb-smgunprpxxaujgixaxlq-auth-token=${newCookieValue}`;
+    const newCookieHeader = `${COOKIE_NAME}=${newCookieValue}`;
     const expiresAt = new Date(newSession.expires_at * 1000).toISOString();
     console.log(`✅ Token refreshed! New expiry: ${expiresAt}`);
     return newCookieHeader;

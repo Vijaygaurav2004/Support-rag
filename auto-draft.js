@@ -36,25 +36,37 @@ if (fs.existsSync(envPath)) {
 
 const HELPER_BASE = "https://helper-pocket.vercel.app";
 const RAG_BASE = process.env.RAG_URL || "https://support-rag-fdaa.vercel.app";
-const SUPABASE_URL = "https://smgunprpxxaujgixaxlq.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNtZ3VucHJweHhhdWpnaXhheGxxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc0MjcxNzUsImV4cCI6MjA4MzAwMzE3NX0.Q3AJ_f54PtybxRB9jI0fUTq7rt39Zof_iL9tev7FzXE";
+const HELPER_SUPABASE_URL = process.env.HELPER_SUPABASE_URL || "https://smgunprpxxaujgixaxlq.supabase.co";
+const HELPER_SUPABASE_ANON_KEY = process.env.HELPER_SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNtZ3VucHJweHhhdWpnaXhheGxxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc0MjcxNzUsImV4cCI6MjA4MzAwMzE3NX0.Q3AJ_f54PtybxRB9jI0fUTq7rt39Zof_iL9tev7FzXE";
+const HELPER_SUPABASE_REF = HELPER_SUPABASE_URL.match(/https:\/\/([^.]+)/)?.[1] || "smgunprpxxaujgixaxlq";
+const COOKIE_NAME = `sb-${HELPER_SUPABASE_REF}-auth-token`;
 const REQUEST_DELAY_MS = 500;
 const MAX_RETRIES = 3;
 
 // ── Parse CLI args ─────────────────────────────────────────────────────────────
 
-const args = process.argv.slice(2);
-let dryRun = args.includes("--dry-run");
-let verbose = args.includes("--verbose");
-let processAll = args.includes("--all");
-let limitCount = null;
-
-for (let i = 0; i < args.length; i++) {
-  if (args[i] === "--limit" && args[i + 1]) {
-    limitCount = parseInt(args[i + 1], 10);
-    i++;
+function parseCLIArgs() {
+  const args = process.argv.slice(2);
+  const opts = {
+    dryRun: args.includes("--dry-run"),
+    verbose: args.includes("--verbose"),
+    processAll: args.includes("--all"),
+    limitCount: null,
+  };
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === "--limit" && args[i + 1]) {
+      opts.limitCount = parseInt(args[i + 1], 10);
+      i++;
+    }
   }
+  return opts;
 }
+
+// Module-level defaults (overridden by main(options) when called from cron)
+let dryRun = false;
+let verbose = false;
+let processAll = false;
+let limitCount = null;
 
 // ── Auth ───────────────────────────────────────────────────────────────────────
 
@@ -62,83 +74,80 @@ let currentAccessToken = null;
 let currentCookieHeader = null;
 
 async function refreshToken() {
-  // Try auth.json cookie first (works for local dev)
   const authFile = path.join(__dirname, "auth.json");
+  let refreshTokenFromCookie = null;
+
+  // Try auth.json cookie first (works for local dev)
   if (fs.existsSync(authFile)) {
     try {
       const auth = JSON.parse(fs.readFileSync(authFile, "utf-8"));
-      const cookie = auth.cookies?.find(c => c.name === "sb-smgunprpxxaujgixaxlq-auth-token");
+      const cookie = auth.cookies?.find(c => c.name === COOKIE_NAME);
       if (cookie) {
-        currentCookieHeader = `sb-smgunprpxxaujgixaxlq-auth-token=${cookie.value}`;
+        currentCookieHeader = `${COOKIE_NAME}=${cookie.value}`;
         const decoded = Buffer.from(cookie.value.replace("base64-", ""), "base64").toString();
         const session = JSON.parse(decoded);
         currentAccessToken = session.access_token;
+        refreshTokenFromCookie = session.refresh_token;
 
-        // Check if token is still valid (with 5 min buffer)
         const expiresAt = session.expires_at * 1000;
         if (Date.now() < expiresAt - 300000) {
           console.log("✅ Auth loaded from auth.json");
           return;
         }
-        console.log("⚠️  auth.json token expired, trying refresh...");
+        console.log(`⚠️  auth.json token expired (expired ${new Date(expiresAt).toISOString()}), trying refresh...`);
       }
-    } catch { /* fall through to refresh token */ }
-  }
-
-  // Try Supabase refresh token (for cloud/cron)
-  const refreshTokenValue = process.env.SUPABASE_REFRESH_TOKEN;
-  if (!refreshTokenValue) {
-    // If auth.json cookie was loaded but expired, still try it
-    if (currentCookieHeader) {
-      console.log("⚠️  Using possibly expired cookie (no refresh token available)");
-      return;
+    } catch (err) {
+      console.warn(`⚠️  Failed to parse auth.json: ${err.message}`);
     }
-    console.error("❌ No auth.json and no SUPABASE_REFRESH_TOKEN found.");
-    process.exit(1);
   }
 
-  console.log("🔄 Refreshing Supabase token...");
-  const response = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+  // Determine which refresh token to use (env var takes priority, then cookie)
+  const refreshTokenValue = process.env.SUPABASE_REFRESH_TOKEN || refreshTokenFromCookie;
+  if (!refreshTokenValue) {
+    const msg = "No SUPABASE_REFRESH_TOKEN env var and no valid auth.json cookie found.";
+    console.error(`❌ ${msg}`);
+    throw new Error(msg);
+  }
+
+  console.log(`🔄 Refreshing Supabase token via ${HELPER_SUPABASE_URL}...`);
+  const response = await fetch(`${HELPER_SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      apikey: SUPABASE_ANON_KEY,
+      apikey: HELPER_SUPABASE_ANON_KEY,
     },
     body: JSON.stringify({ refresh_token: refreshTokenValue }),
   });
 
   if (!response.ok) {
     const body = await response.text();
-    console.warn(`⚠️  Token refresh failed: HTTP ${response.status} - ${body}`);
-    // Fall back to existing cookie if available
-    if (currentCookieHeader) {
-      console.log("   Using existing cookie as fallback");
-      return;
-    }
-    console.error("❌ All authentication methods failed.");
-    process.exit(1);
+    const msg = `Token refresh failed: HTTP ${response.status} - ${body}`;
+    console.error(`❌ ${msg}`);
+    throw new Error(msg);
   }
 
   const session = await response.json();
   currentAccessToken = session.access_token;
   const newCookieValue = "base64-" + Buffer.from(JSON.stringify(session)).toString("base64");
-  currentCookieHeader = `sb-smgunprpxxaujgixaxlq-auth-token=${newCookieValue}`;
+  currentCookieHeader = `${COOKIE_NAME}=${newCookieValue}`;
 
-  // Update env and auth.json for subsequent runs
+  // Persist the new refresh token for subsequent runs
   if (session.refresh_token) {
     process.env.SUPABASE_REFRESH_TOKEN = session.refresh_token;
-    // Also update auth.json so the next run has a valid cookie
+    console.log(`   🔑 New refresh token stored in memory (update Vercel env if running in cron)`);
+
+    // Update auth.json for local dev
     try {
       const auth = fs.existsSync(authFile) ? JSON.parse(fs.readFileSync(authFile, "utf-8")) : { cookies: [] };
-      const existingCookie = auth.cookies?.find(c => c.name === "sb-smgunprpxxaujgixaxlq-auth-token");
+      const existingCookie = auth.cookies?.find(c => c.name === COOKIE_NAME);
       if (existingCookie) {
         existingCookie.value = newCookieValue;
       } else {
         auth.cookies = auth.cookies || [];
-        auth.cookies.push({ name: "sb-smgunprpxxaujgixaxlq-auth-token", value: newCookieValue, domain: "helper-pocket.vercel.app" });
+        auth.cookies.push({ name: COOKIE_NAME, value: newCookieValue, domain: "helper-pocket.vercel.app" });
       }
       fs.writeFileSync(authFile, JSON.stringify(auth, null, 2));
-    } catch { /* non-critical */ }
+    } catch { /* non-critical on serverless */ }
   }
 
   const expiresAt = new Date(session.expires_at * 1000).toISOString();
@@ -323,6 +332,8 @@ async function saveDraft(slug, htmlMessage, toEmail) {
 
 // ── Generate draft via RAG ─────────────────────────────────────────────────────
 
+const MIN_CONFIDENCE_THRESHOLD = 0.35;
+
 async function generateDraft(customerMessage) {
   const response = await fetch(`${RAG_BASE}/api/query`, {
     method: "POST",
@@ -338,7 +349,14 @@ async function generateDraft(customerMessage) {
   }
 
   const result = await response.json();
-  return result.draftResponse;
+
+  // Auto-escalation: check if top reference score is above confidence threshold
+  const topScore = result.references?.[0]?.score ?? 0;
+  if (topScore < MIN_CONFIDENCE_THRESHOLD) {
+    return { draftText: null, lowConfidence: true, topScore };
+  }
+
+  return { draftText: result.draftResponse, lowConfidence: false, topScore };
 }
 
 // ── Convert plain text to simple HTML ──────────────────────────────────────────
@@ -350,7 +368,22 @@ function textToHtml(text) {
     .join("");
 }
 
-// ── Extract latest customer message from conversation ──────────────────────────
+// ── Extract conversation context ────────────────────────────────────────────
+
+function htmlToPlainText(html) {
+  return html
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/p>/gi, "\n\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
 
 function getLatestCustomerMessage(conversation) {
   if (!conversation || !conversation.messages) return null;
@@ -359,36 +392,34 @@ function getLatestCustomerMessage(conversation) {
     .filter((m) => m.type === "message" && m.body)
     .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
-  // Check if the latest message is from staff (already replied)
-  if (messages.length > 0) {
-    const latestMsg = messages[0];
-    if (latestMsg.role === "staff") {
-      return { isStaffReply: true, text: null };
-    }
+  if (messages.length > 0 && messages[0].role === "staff") {
+    return { isStaffReply: true, text: null, context: null };
   }
 
   // Find the latest customer message
+  let latestCustomerText = null;
   for (const m of messages) {
     if (m.role === "user" || m.role === "customer") {
-      // Simple HTML-to-text conversion
-      let text = m.body
-        .replace(/<br\s*\/?>/gi, "\n")
-        .replace(/<\/p>/gi, "\n\n")
-        .replace(/<[^>]+>/g, "")
-        .replace(/&amp;/g, "&")
-        .replace(/&lt;/g, "<")
-        .replace(/&gt;/g, ">")
-        .replace(/&quot;/g, '"')
-        .replace(/&#39;/g, "'")
-        .replace(/&nbsp;/g, " ")
-        .replace(/\n{3,}/g, "\n\n")
-        .trim();
-
-      return { isStaffReply: false, text };
+      latestCustomerText = htmlToPlainText(m.body);
+      break;
     }
   }
 
-  return null;
+  if (!latestCustomerText) return null;
+
+  // Build conversation context from last 3 messages (newest first, then reversed)
+  const recentMessages = messages.slice(0, 3).reverse();
+  const contextParts = recentMessages.map((m) => {
+    const role = (m.role === "staff") ? "Staff" : "Customer";
+    const text = htmlToPlainText(m.body);
+    return `${role}: ${text.substring(0, 500)}`;
+  });
+
+  return {
+    isStaffReply: false,
+    text: latestCustomerText,
+    context: contextParts.length > 1 ? contextParts.join("\n\n") : null,
+  };
 }
 
 // ── Notifications ──────────────────────────────────────────────────────────────
@@ -464,6 +495,9 @@ async function sendPhoneNotification(summary) {
     params.append("From", twilioFrom);
     params.append("Twiml", twiml);
 
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+
     const response = await fetch(url, {
       method: "POST",
       headers: {
@@ -471,10 +505,14 @@ async function sendPhoneNotification(summary) {
         "Content-Type": "application/x-www-form-urlencoded",
       },
       body: params.toString(),
+      signal: controller.signal,
     });
 
+    clearTimeout(timeout);
+
     if (response.ok) {
-      console.log(`   📞 Phone call initiated to ${twilioTo}`);
+      const data = await response.json();
+      console.log(`   📞 Phone call initiated to ${twilioTo} (SID: ${data.sid})`);
     } else {
       const body = await response.text();
       console.warn(`   ⚠️  Phone call failed: HTTP ${response.status} - ${body}`);
@@ -533,7 +571,8 @@ async function sendWhatsAppNotification(summary) {
     clearTimeout(timeout);
 
     if (response.ok) {
-      console.log(`   💬 WhatsApp notification sent to ${whatsappTo}`);
+      const data = await response.json();
+      console.log(`   💬 WhatsApp notification sent to ${whatsappTo} (SID: ${data.sid})`);
     } else {
       const body = await response.text();
       console.warn(`   ⚠️  WhatsApp failed: HTTP ${response.status} - ${body}`);
@@ -550,18 +589,61 @@ async function sendNotification(summary) {
   // WhatsApp notification every run
   await sendWhatsAppNotification(summary);
 
-  // Phone calls only every 3 hours
-  const hour = new Date().getHours();
-  if (hour % 3 === 0) {
+  // Phone calls only every 3 hours (IST)
+  const istHour = parseInt(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata", hour: "numeric", hour12: false }), 10);
+  if (istHour % 3 === 0) {
     await sendPhoneNotification(summary);
   } else {
-    console.log(`   📞 Phone call skipped (only every 3 hours — next at ${Math.ceil((hour + 1) / 3) * 3}:00)`);
+    console.log(`   📞 Phone call skipped (only every 3 hours IST — current IST hour: ${istHour}, next at ${Math.ceil((istHour + 1) / 3) * 3}:00)`);
+  }
+}
+
+// ── Cron run logging ────────────────────────────────────────────────────────────
+
+async function logCronRun(runData) {
+  const supabaseUrl = process.env.SUPABASE_URL;
+  const supabaseKey = process.env.SUPABASE_ANON_KEY;
+  if (!supabaseUrl || !supabaseKey) return;
+
+  try {
+    const response = await fetch(`${supabaseUrl}/rest/v1/cron_runs`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: supabaseKey,
+        Authorization: `Bearer ${supabaseKey}`,
+        Prefer: "return=minimal",
+      },
+      body: JSON.stringify({
+        processed: runData.processed,
+        drafted: runData.drafted,
+        skipped: runData.skipped,
+        errors: runData.errors,
+        duration_seconds: parseFloat(runData.elapsed),
+        low_confidence_count: runData.lowConfidenceCount || 0,
+        run_source: runData.source || "unknown",
+      }),
+    });
+
+    if (response.ok) {
+      console.log("   📊 Cron run logged to Supabase");
+    } else {
+      console.warn(`   ⚠️  Cron run logging failed: HTTP ${response.status}`);
+    }
+  } catch (err) {
+    console.warn(`   ⚠️  Cron run logging error: ${err.message}`);
   }
 }
 
 // ── Main ───────────────────────────────────────────────────────────────────────
 
-async function main() {
+async function main(options = {}) {
+  // When called from cron, override module-level CLI defaults
+  dryRun = options.dryRun ?? dryRun;
+  verbose = options.verbose ?? verbose;
+  processAll = options.processAll ?? processAll;
+  limitCount = options.limitCount ?? limitCount;
+
   const startTime = Date.now();
 
   console.log("🤖 Auto-Draft: RAG-Powered Draft Generator");
@@ -632,11 +714,23 @@ async function main() {
         continue;
       }
 
-      // 3d. Generate draft via RAG
-      const fullContext = `Subject: ${thread.subject}\n\nCustomer (${thread.emailFrom}): ${customerMsg.text}`;
-      const draftText = await generateDraft(fullContext);
+      // 3d. Generate draft via RAG (with conversation context for better results)
+      let queryMessage = `Subject: ${thread.subject}\n\nCustomer (${thread.emailFrom}): ${customerMsg.text}`;
+      if (customerMsg.context) {
+        queryMessage = `Subject: ${thread.subject}\n\n--- Recent conversation ---\n${customerMsg.context}\n--- End conversation ---`;
+      }
+      const draft = await generateDraft(queryMessage);
 
-      if (!draftText || draftText.length < 10) {
+      // Auto-escalation: skip if RAG confidence is too low
+      if (draft.lowConfidence) {
+        console.log(` ⚠️  low confidence (${(draft.topScore * 100).toFixed(0)}%) — needs human`);
+        skipped++;
+        results.push({ slug: thread.slug, subject: thread.subject, action: "skipped_low_confidence", score: draft.topScore });
+        await sleep(REQUEST_DELAY_MS);
+        continue;
+      }
+
+      if (!draft.draftText || draft.draftText.length < 10) {
         console.log(" ❌ empty draft");
         errors++;
         results.push({ slug: thread.slug, subject: thread.subject, action: "error_empty_draft" });
@@ -646,16 +740,16 @@ async function main() {
 
       // 3e. Save draft (or just log in dry-run mode)
       if (dryRun) {
-        console.log(` ✅ would draft (${draftText.length} chars)`);
+        console.log(` ✅ would draft (${draft.draftText.length} chars, ${(draft.topScore * 100).toFixed(0)}% confidence)`);
         if (verbose) {
           console.log(`\n      --- DRAFT ---`);
-          console.log(`      ${draftText.substring(0, 200).replace(/\n/g, "\n      ")}...`);
+          console.log(`      ${draft.draftText.substring(0, 200).replace(/\n/g, "\n      ")}...`);
           console.log(`      --- END ---`);
         }
       } else {
-        const htmlDraft = textToHtml(draftText);
+        const htmlDraft = textToHtml(draft.draftText);
         await saveDraft(thread.slug, htmlDraft, conversation.emailFrom || thread.emailFrom);
-        console.log(` ✅ drafted (${draftText.length} chars)`);
+        console.log(` ✅ drafted (${draft.draftText.length} chars, ${(draft.topScore * 100).toFixed(0)}% confidence)`);
       }
 
       drafted++;
@@ -663,7 +757,8 @@ async function main() {
         slug: thread.slug,
         subject: thread.subject,
         action: dryRun ? "would_draft" : "drafted",
-        chars: draftText.length,
+        chars: draft.draftText.length,
+        confidence: draft.topScore,
       });
 
     } catch (err) {
@@ -689,13 +784,28 @@ async function main() {
     await sendNotification({ drafted, skipped, errors, elapsed, results });
   }
 
+  // 6. Log cron run for observability
+  const lowConfidenceCount = results.filter(r => r.action === "skipped_low_confidence").length;
+  if (!dryRun) {
+    await logCronRun({
+      processed: threads.length,
+      drafted,
+      skipped,
+      errors,
+      elapsed,
+      lowConfidenceCount,
+      source: options.source || (require.main === module ? "cli" : "cron"),
+    });
+  }
+
   return { processed: threads.length, drafted, skipped, errors, results };
 }
 
 // ── Run (CLI or export for serverless) ─────────────────────────────────────────
 
 if (require.main === module) {
-  main().catch((err) => {
+  const cliOpts = parseCLIArgs();
+  main(cliOpts).catch((err) => {
     console.error("\n❌ Fatal error:", err.message);
     process.exit(1);
   });
