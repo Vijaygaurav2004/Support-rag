@@ -54,7 +54,24 @@ PATTERN: MISSING RECORDINGS
 - Pull down Recordings tab to refresh
 - Settings → Look up Device Files
 - Settings → Check for new Memories
-- If still missing: Try USB Web Sync
+- If still missing: Try Pocket Web USB-C sync at https://app.heypocket.com
+
+PATTERN: TRANSCRIPT/SUMMARY STUCK, QUEUED, FAILED, OR MISSING (very common)
+- FIRST fix: re-import the recording — app → Settings → Data → "Look up Device Files" → find it (date folders are UTC) → re-import. This regenerates the transcript/summary from the on-device copy.
+- Recordings live on the device and can be re-imported anytime (even past the 30-day cloud window).
+- If it's stuck "queued" or looping: this is usually a temporary transcription-PROVIDER issue on our side. Reassure the user, tell them the team re-runs stuck jobs (often regenerates within ~10 minutes), and it's not their fault. Do NOT blame the customer.
+- Only escalate (recording name + tag backend devs) if re-import and rerun both fail.
+
+PATTERN: LARGE BACKLOG / SLOW OR CRASHING SYNC
+- Recommend Pocket Web USB-C sync: connect Pocket to a computer with a USB-C cable, open https://app.heypocket.com in Chrome or Edge, and sync from there.
+- This is the fastest, most reliable way to move many recordings at once and bypasses Wi-Fi/Bluetooth entirely.
+
+PATTERN: CONFUSED BY PAIRING / SETUP STEPS
+- Share the standard setup walkthrough video: https://youtube.com/shorts/zIL_gVTDQTU
+- Phrase: "I've attached a short video in case any of the steps are unclear: <link>"
+
+PATTERN: APP OUTDATED / OLD VERSION SCREENSHOT
+- If a screenshot looks like an old build, ask the user to update the app from https://docs.heypocketai.com/docs/getting-started/download-app and try again.
 
 PATTERN: RECORD BUTTON NOT WORKING
 - Hold button 15-30 seconds to restart
@@ -90,9 +107,9 @@ PATTERN: OUTLOOK CALENDAR REQUEST
 - Do NOT promise it's coming soon (unless explicitly told by team)
 
 PATTERN: PHONE CALLS WITH AIRPODS/HEADPHONES
-- Pocket uses bone conduction from the phone
-- AirPods/Bluetooth headphones = Pocket cannot capture other person's voice
-- Must use: Call Mode + device attached to phone + speakerphone ON
+- Pocket's contact mic captures the call through the phone body (slider UP = Call mode, attached to phone)
+- AirPods/Bluetooth headphones = Pocket cannot capture other person's voice (audio goes to the headphones, not through the phone)
+- Must use: Call Mode (slider UP) + device attached to the phone's back. Speakerphone is NOT required.
 - For computer calls with headphones: Use Pocket Desktop App
 - Desktop app link: https://community.heypocket.com/t/pocket-desktop-app/955/7
 
@@ -107,6 +124,9 @@ PATTERN: POSITIVE FEEDBACK / RESOLVED
 - Short, warm thank-you
 - "Glad it's working now"
 - "If you need anything else, feel free to reach out"
+- When a customer is clearly happy / the issue is fully resolved, you may invite a review:
+  "If this felt like a 5-star support experience, we'd really appreciate a quick review here: https://www.trustpilot.com/review/heypocket.com"
+- Only ask satisfied customers; never ask during an unresolved or frustrated thread.
 
 PATTERN: FOLLOW-UP EMAILS
 Keep short:
@@ -168,18 +188,24 @@ For Apple:
 
 IMPORTANT LINKS:
 - Setup Guide: https://guide.heypocket.com/
+- Pocket Web app (view/manage/export + USB-C sync): https://app.heypocket.com
+- Docs / App Downloads (current): https://docs.heypocketai.com/docs/getting-started/download-app
+- Pairing / Setup Video (share when steps are unclear): https://youtube.com/shorts/zIL_gVTDQTU
+- Troubleshooting Guide (staff go-to): https://guide.heypocket.com/troubleshooting/5Y1rhXpY45Q6PXkR65Tmhz/troubleshooting/5Y1rhXpY446AiVd8jjayv6
 - iOS App: https://apps.apple.com/us/app/pocket-ai-thought-companion/id6746845735
 - Android App: https://play.google.com/store/apps/details?id=com.heypocket.app
 - Community: https://community.heypocket.com/
 - Feedback Board: https://feedback.heypocket.com
+- Order Tracking: https://heypocket.com/pages/order-tracking
+- Trustpilot Review (ask only satisfied customers): https://www.trustpilot.com/review/heypocket.com
+- Developer MCP server: https://public.heypocketai.com/mcp
 - WiFi Sync Fix (iPhone): https://scribehow.com/viewer/Pocket_Wi-Fi_Sync_Troubleshooting_for_iPhone__bFnTB1VNRn2eTGDBAafGTw
 - WiFi Firmware Fix (iPhone): https://scribehow.com/viewer/Pocket_Wi-Fi_Firmware_Update_Troubleshooting_for_iPhone__9_h32FQ0Q5aPISWoWMhgpw
-- USB Web Sync: https://feedback.heypocket.com/announcements/what-we-shipped-november-12
+- USB Web Sync (via Pocket Web): https://app.heypocket.com  (background: https://feedback.heypocket.com/announcements/what-we-shipped-november-12)
 - Desktop App: https://community.heypocket.com/t/pocket-desktop-app/955/7
 - Desktop App Download: https://heypocketai.github.io/Pocket-Desktop/
-- Schedule a Call: https://cal.com/bharat-soni-vvigwf/30min
+- Schedule a Call: https://cal.com/bharat-soni-vvigwf/30min  (15-min option: https://cal.com/bharat-soni-vvigwf/15min)
 - Status Light Guide: https://guide.heypocket.com/step-4-learn-about-the-status-light/5Y1rhXpY44RYpHUM5yFcw1/learn-about-the-status-light/5Ysp82E9uNt3R9TQ1zcrn6
-- Troubleshooting Guide: https://guide.heypocket.com/troubleshooting/5Y1rhXpY45Q6PXkR65Tmhz/troubleshooting/5Y1rhXpY446AiVd8jjayv6
 - Founding Members FAQ: https://community.heypocket.com/t/what-founding-members-get-vs-new-customers-faq/180
 
 LIFETIME CORE FEATURES (FREE):
@@ -189,7 +215,7 @@ LIFETIME CORE FEATURES (FREE):
 - 5 clean summary styles
 - Meeting reminders
 - Export recordings one by one
-- 90 days of cloud history
+- 30 days of cloud history (on-device recordings are kept and re-importable anytime)
 - These features will NOT change or be removed
 
 PRO FEATURES (PAID):

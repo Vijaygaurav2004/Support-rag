@@ -16,7 +16,7 @@ PRICE & AVAILABILITY
 
 SPECIFICATIONS
 - Languages: 120+ languages supported
-- Storage: 64GB onboard + unlimited cloud
+- Storage: 64GB onboard + cloud (30-day cloud retention on Free; unlimited on Pro)
 - Battery life: 4 days of active use
 - MagSafe: Compatible (non-MagSafe phones can use adhesive mount included in order)
 - Recording range: up to 15m / 49ft
@@ -31,7 +31,7 @@ FREE PLAN (LAUNCH SPECIAL) — $0/month
 - 1 smart mind map
 - Meeting reminders
 - Export recordings one by one
-- 90 days of cloud history
+- 30 days of cloud history (recordings on the device itself are kept and can be re-imported anytime — the 30-day window applies only to cloud storage)
 - No subscription required — lifetime core features
 
 POCKET PRO — $19.99/month
@@ -68,7 +68,7 @@ Q: Does Pocket capture phone calls and in-person conversations?
 A: Yes. Dual studio microphones for in-person audio, and contact microphone for private phone calls when placed on back of phone.
 
 Q: Is Pocket compatible with iOS and Android?
-A: Yes. Works with iOS and Android, plus a web app.
+A: Yes. Works with iOS and Android, plus a web app at https://app.heypocket.com (Pocket Web). The web app lets you view, manage, and export all your recordings and summaries from a computer, and sync your Pocket over USB-C (the most reliable sync method). App downloads and platform docs: https://docs.heypocketai.com/docs/getting-started/download-app
 
 Q: Do I need MagSafe?
 A: No. MagSafe-compatible, but non-MagSafe phones can use the optional adhesive mount included in order.
@@ -111,3 +111,7 @@ COMPANY
 - Instagram: @heypocketai
 - Community: https://community.heypocket.com/
 - Website: https://heypocket.com/
+- Web app (Pocket Web): https://app.heypocket.com
+- Docs / app downloads: https://docs.heypocketai.com/
+- Order tracking: https://heypocket.com/pages/order-tracking
+- Developer MCP server (advanced/API users): https://public.heypocketai.com/mcp

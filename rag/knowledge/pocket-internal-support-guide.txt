@@ -45,6 +45,11 @@ Wi-Fi Sync/Firmware Issue Steps:
 6. Keep the app in the foreground – don't minimize it for at least 30 seconds during connection.
 7. Forget Pocket Wifi - go to Wi-Fi settings → Saved networks, find the network starting with "PKT," tap Forget, then try connecting again.
 8. Disable VPN – if a VPN is on, turn it off before retrying.
+9. Disable iCloud Private Relay and Low Data Mode while syncing (per official docs — both commonly block Quick Transfer).
+10. iOS permission (TOP cause): Settings → Pocket → allow Bluetooth AND Local Network (+ Location if requested). iOS needs Local Network permission to join Pocket's temporary Wi-Fi during Quick Transfer. Android: Settings → Apps → Pocket → Permissions → allow Nearby devices + Location.
+11. Resync From Device: if a recording is on Pocket but missing/incomplete/stuck, open the app (Pocket connected) → three-dot menu on Home → "Resync From Device" → select the recording → Resync. (Option only shows when Pocket is connected.)
+12. Restart Pocket if Quick Transfer is stuck: hold side button ~5s to turn off, wait 10s, hold again to turn on, reconnect, retry. If the same file keeps failing over Wi-Fi, use normal Bluetooth sync or Pocket Web USB-C sync instead.
+NOTE: "Sync Faster" / Quick Transfer = the Wi-Fi transfer path (up to ~20x faster than Bluetooth). Bluetooth is the default for small syncs; USB-C (Pocket Web, "USB Mode" in settings) is best for large backlogs/archiving.
 
 Audio Not Showing Up in Syncing:
 - Open the Pocket app and pull down on the Recordings tab to manually refresh.
@@ -56,8 +61,15 @@ Wrong Transcript Issue:
 - Ask the user for a specific recording name
 - Report it on sheet and tag backend devs
 
+Stuck / Missing / Failed Transcript or Summary (FRONT-LINE FIX — use this first):
+- Have the user RE-IMPORT the recording: Pocket app > Settings tab > Data section > "Look up Device Files" > find the recording (date folders are in UTC) > re-import it. This creates a fresh recording and regenerates the transcript/summary from the device copy.
+- Recordings stay on the device itself and can be re-imported at any time, even beyond the 30-day cloud window.
+- If a transcript/summary is stuck "queued" or looping: this is usually a temporary transcription-PROVIDER issue on our side. Reassure the user, note that the team re-runs stuck jobs (often regenerates within ~10 minutes), and it is not something the customer did wrong.
+- Only if re-import + rerun doesn't recover it: ask for the specific recording name, report on the sheet, and tag backend devs.
+
 No/Wrong Summary Issue:
 - Make sure the recording was done in the correct mode
+- Try re-importing via "Look up Device Files" (see above) to regenerate the summary
 - Ask the user for a specific recording name
 - Report it on the sheet and tag backend devs
 
@@ -91,20 +103,24 @@ If user replies saying it still doesn't work — THEN ask for a short video show
 - Whether any lights appear or not
 Video can be uploaded to Google Drive, iCloud, or Dropbox
 
-CALL MODE USAGE:
-- Pocket uses bone conduction detection for phone calls
-- Device MUST be physically attached to the phone's back
-- Call must be on speakerphone for best results
-- AirPods/Bluetooth headphones will NOT allow Pocket to capture the other person's voice
-- For computer calls (Zoom/Teams) with headphones, use the Pocket Desktop app
+CALL MODE USAGE (per official docs — Call mode = slider UP):
+- For phone calls, put the slider UP (Call mode) and keep Pocket attached to the back of the phone (MagSafe/magnetic ring).
+- The contact mic captures BOTH sides of the call through the phone body — speakerphone is NOT required ("no speaker mode needed").
+- AirPods/Bluetooth headphones will NOT work — call audio routes to the headphones instead of through the phone body, so Pocket can't capture the other person.
+- After a call, stop the recording and slide DOWN to Conversation mode (the Call-mode contact mic is ultra-sensitive and picks up surface noise if left on).
+- For computer calls (Zoom/Teams/Meet) with headphones, use the Pocket Desktop app (captures system audio directly).
 - Desktop app link: https://community.heypocket.com/t/pocket-desktop-app/955/7
 
-USB WEB SYNC (MOST RELIABLE FALLBACK):
-Link: https://feedback.heypocket.com/announcements/what-we-shipped-november-12
-- Plug Pocket into computer with USB-C cable
-- Open Chrome or Edge (Safari won't work)
-- Bypasses both Wi-Fi and Bluetooth entirely
-- Most stable way to transfer recordings
+USB-C WEB SYNC via POCKET WEB (MOST RELIABLE METHOD — now the go-to for sync problems and large backlogs):
+Primary link: https://app.heypocket.com  (log in with the same email as the app)
+- Plug Pocket into a computer with a USB-C cable
+- Open Chrome or Edge (Safari won't work) and go to app.heypocket.com
+- Follow the on-screen USB-C sync instructions on the web app
+- Bypasses both Wi-Fi and Bluetooth entirely — most stable way to transfer recordings
+- This is the fastest, most reliable way to move a large backlog of recordings
+- Pocket Web also lets customers view/manage/export all recordings and summaries from a computer
+- Original announcement (background): https://feedback.heypocket.com/announcements/what-we-shipped-november-12
+NOTE: If summaries/recordings look wrong or missing on the web app, logging out and back in often fixes it.
 
 Wi-Fi FIRMWARE UPDATE TROUBLESHOOTING GUIDE (iPhone):
 https://scribehow.com/viewer/Pocket_Wi-Fi_Firmware_Update_Troubleshooting_for_iPhone__9_h32FQ0Q5aPISWoWMhgpw
@@ -149,6 +165,9 @@ PAIRING ISSUES (BLUETOOTH):
 3. Forget any old "Pocket" entries in your phone's Bluetooth list, then re-pair from inside the Pocket app.
 4. Move away from other Bluetooth devices; keep phone within 1–2 ft.
 5. Toggle Airplane Mode ON → OFF.
+PAIRING / SETUP VIDEO (share this whenever a customer is confused by the pairing or setup steps — this is our standard walkthrough clip):
+https://youtube.com/shorts/zIL_gVTDQTU
+Phrase it like: "I've attached a short video in case any of the steps are unclear: <link>"
 
 COMMUNICATION BEST PRACTICES:
 - Use a Warm, Professional Tone
@@ -175,7 +194,10 @@ IMPORTANT NOTES:
 - Pocket records fully offline; AI processing (transcription, summaries) requires internet
 - Pocket battery lasts about 4 days of active use
 - Shared links remain active until manually revoked
-- Free tier: recordings auto-delete after 14 days (90 days cloud history)
+- Cloud retention is 30 days on the free/Core plan (Pro = unlimited cloud history). Recordings on the DEVICE are kept and can be re-imported anytime via Settings > Data > "Look up Device Files" — the 30-day limit applies only to CLOUD storage.
+- Latest app downloads and platform docs live at https://docs.heypocketai.com/ (download page: https://docs.heypocketai.com/docs/getting-started/download-app). Ask users on old versions to update from here.
+- Pocket Web app: https://app.heypocket.com — view/manage/export recordings from a computer and sync over USB-C. Order tracking: https://heypocket.com/pages/order-tracking
+- Advanced/developer users can connect Pocket via MCP: add server https://public.heypocketai.com/mcp with an Authorization Bearer of their Pocket API key (pk_...). Example: claude mcp add pocket --transport http https://public.heypocketai.com/mcp --header "Authorization: Bearer pk_your_api_key_here"
 - Free and Pro have SAME transcription quality and privacy protections
 - Export formats: TXT, DOCX, PDF
 - Bulk export is Pro-only feature

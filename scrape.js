@@ -25,7 +25,7 @@ const BASE_URL = "https://helper-pocket.vercel.app";
 const AUTH_FILE = path.join(__dirname, "auth.json");
 const OUTPUT_FILE = path.join(__dirname, "support_data.json");
 const PAGE_SIZE = 25; // Helper returns 25 conversations per page
-const REQUEST_DELAY_MS = 200; // Delay between API calls to avoid rate limiting
+const REQUEST_DELAY_MS = 120; // Delay between API calls to avoid rate limiting
 const MAX_RETRIES = 3;
 
 // Load .env for Supabase config

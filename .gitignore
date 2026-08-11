@@ -9,3 +9,8 @@ expand-*
 test-*
 test_scrape_*.json
 support_data.backup-*.json
+
+# macOS / large data artifacts (contain customer PII — keep out of git)
+.DS_Store
+support_data_tech.json
+support_data.premerge-*.json

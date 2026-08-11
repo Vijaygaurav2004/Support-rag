@@ -1,0 +1,142 @@
+POCKET TECH KB — ADDITIONS SYNCED FROM HELPER KB EXPLORER
+=========================================================
+Source: Helper kb-explorer (mailbox.faqs.list), synced 2026-08-12.
+These are technical/app features and troubleshooting flows that were missing from our knowledge base.
+
+RECORDING MODES — SLIDER UP vs SLIDER DOWN (important hardware detail):
+- Conversation mode = slider DOWN. For in-room conversations/meetings. Place Pocket on the table, slider down; the dual studio mics capture ambient audio best this way.
+- Call mode = slider UP. For phone calls. Slide Pocket UP and attach it directly to the back of the phone (MagSafe/magnetic ring). The contact mic captures the call through the phone body — no speakerphone needed.
+- Thick or padded phone cases can interfere with the contact mic in Call mode — use a thin/MagSafe-compatible case or attach Pocket directly.
+- Pocket has its own battery and records even if the phone's battery dies. Range up to ~15m/49ft depending on environment. It can sit in a jacket/pants pocket as long as the mic side faces the speaker and isn't obstructed.
+- Language is NOT auto-detected: the user selects a language at setup; it's used for transcription/summaries and can be changed anytime in Settings.
+
+PAUSE / RESUME A RECORDING + FULL STATUS LIGHT REFERENCE:
+- Requires Pocket firmware 1.8 or later. If a customer doesn't see pause controls, tell them to update firmware: Settings → Pocket Device → Firmware.
+- On the device: double-press the side button while recording to PAUSE (light turns white). Single-press OR double-press while paused to RESUME (returns to amber). You can also Pause/Resume from the app's recording sheet.
+- Stop is unchanged: single-press the side button while recording to stop and save (light turns off).
+- LED states:
+  - Amber (solid) = recording
+  - White = recording is PAUSED
+  - Blinking blue = ready to pair
+  - Solid blue = paired and ready/idle
+  - Blinking green = charging
+  - Solid green = fully charged while on power
+  - Double-press record button when NOT recording = battery check: green = full, amber = ~half, red = low
+  - Blinking red (during reset) = reset triggered (after the triple-press-then-hold sequence)
+  - Blinking purple = firmware update in progress
+  - No light = off or asleep
+- No light at all: charge ~10 minutes, then hold the side button ~5 seconds again.
+
+COMBINE CONVERSATIONS (merge multiple recordings into one):
+- Home screen > three-dots menu (top right) > Combine Conversations > select at least two recordings > tap the orange Combine button.
+- Produces one unified memory/transcript/summary. Original recordings are preserved.
+- Use for thoughts/meetings captured across several related sessions.
+
+NO AUDIO EDITING / TRIM / SPLIT / CUT:
+- Pocket does NOT expose an audio-editing UI (no trim handles, cut ranges, or split-into-parts) on iOS, Android, or desktop in the current public release.
+- Do not claim a trim/split/cut editor exists. The closest feature is Combine Conversations (merges, does not split/trim).
+
+WORD DICTIONARY & WORD CORRECTIONS (teach Pocket names/jargon):
+- Settings > Summary > Word Dictionary.
+- Custom Words: names, brands, acronyms, domain vocabulary Pocket should recognize and keep as-is.
+- Word Corrections: for repeatedly misheard terms — expressed as "misheard word -> corrected word".
+- Applies to FUTURE recordings and (per current docs) to recordings under 1 hour in length. Not retroactive to already-processed transcripts.
+- If still wrong after updating: collect the exact wrong phrase, desired correction, recording length, app version, and examples before escalating.
+
+SUMMARY SETTINGS & PERSONALIZATION:
+- Settings > Summary (mobile) or the equivalent on desktop/web.
+- Controls: Themes, Model, Word Dictionary, Speaker Management, Calendar Matching, User Profile, Timezone. Desktop/web also shows Auto Summarize; some accounts/builds show "Send summaries to email".
+- For vague/overlong/off-target summaries, change the Theme or Model first (safest adjustment).
+- Speaker Management: fix a wrong speaker name or merge duplicate speakers.
+- Calendar Matching: line meeting recordings up with calendar context; if context is wrong, also verify the calendar connection.
+
+MEETING BRIEFINGS (AI pre-meeting briefs — newer feature, may be feature-flagged):
+- Settings > Meeting Briefings.
+- Controls: enable/disable toggle, lead-time selector (15, 30, 45, 60, 90, or 120 minutes before the meeting), and a web-search toggle.
+- Users may see a "Read Brief" entry point from upcoming meetings or a briefing notification.
+- If a customer can't see it, don't promise a universal rollout — collect platform, app version/build, and whether calendar integration is connected, then escalate/file feedback. Verify calendar connection if meeting context is missing/wrong.
+
+TRAIN YOUR POCKET — 7-DAY PROFILE CHALLENGE (yellow home banner):
+- The yellow "Train your Pocket"/"Training your Pocket" home-screen banner is a 7-day Profile Challenge / learning phase for eligible mobile users. It asks for one guided Pocket-device recording per day for 7 days so Pocket learns the user's voice, style, and context.
+- This is NOT the Voice Print or Speaker Management feature. Do not answer with Voice Print / Regenerate Voice Print steps unless the customer specifically asks about speaker labels/voice-print setup.
+
+UPLOAD EXTERNAL AUDIO FILES:
+- Home screen > overflow menu (three dots) > Upload Audio > choose the file.
+- Supports audio files (MP3/WAV) for transcription + summary. If "Upload Audio" isn't visible, update the app.
+
+PDF / DOCUMENT HANDLING:
+- Pocket does NOT transcribe PDFs/documents. The Upload option only accepts audio (MP3/WAV).
+- To use a PDF/document, attach it as CONTEXT during a recording; Pocket then produces a richer summary from the recording + the attached file.
+
+APPLE REMINDERS INTEGRATION:
+- Connect: open the Action/Checklist tab > tap the top-right icon > Manage Accounts > connect Apple Reminders.
+- Alternative: Settings > Data & Sync > Manage calendar accounts (Apple Calendar includes Reminders).
+- Action items extracted from recordings appear in the Checklist tab and can be sent to Apple Reminders.
+
+GOOGLE CALENDAR — GMAIL ONLY (Workspace not supported):
+- Only personal @gmail.com accounts connect directly. Google Workspace accounts (custom domains) are NOT supported yet.
+- Workaround: share the Workspace calendar with a personal Gmail account, then connect that Gmail account to Pocket.
+
+CALENDAR SYNC "FAILED TO AUTHENTICATE":
+- Identify the service (Google/Outlook/Apple).
+- Confirm the Pocket app email matches the calendar account email.
+- Verify calendar permissions were granted to Pocket in the calendar service settings.
+- Check whether it's a shared calendar with restricted access. Adjust settings, then retry; escalate with details if it persists.
+
+FIRMWARE UPDATE STUCK AT 0% (reaches 100% then resets to 0%):
+- iOS (network-settings issue) — Option 1: Settings > Wi-Fi > (i) next to home network > "Forget This Network" (rejoin later) > run the Wi-Fi firmware update > when prompted to join the "Pocket-…" network, tap Join and stay on that screen until it completes.
+- iOS — Option 2: Settings > Wi-Fi > (i) next to home network > toggle Auto-Join OFF during the update > turn it back on after.
+- Android: Settings > Apps > Pocket > Permissions > enable both "Nearby devices" and "Local network" permissions, then retry.
+
+RECORDING STUCK ON "QUEUED FOR UPLOAD":
+- Ensure a stable Wi-Fi connection (mobile data alone may not be enough for uploads).
+- Force-quit and reopen the Pocket app, then sync again.
+- Update to the latest app version.
+- If it persists, ask for a short video of the error/behavior (helps diagnose a backend processing issue).
+
+SLOW / STALLED SUMMARIZATION ("summarizing" for a long time):
+- Often a server-side queue processing delay, not a failure. Short recordings can still complete after 30-40 minutes.
+- Reassure the customer it usually completes; if truly stuck, re-import via Settings > Data > "Look up Device Files" to regenerate, and escalate with the recording name if needed.
+
+MISSING RECORDINGS:
+- Force Sync: Home screen > Sync button (top-right), wait a few seconds.
+- Ensure the Pocket device is connected via Bluetooth when syncing.
+- Export audio (three-dot menu on the recording > Export audio) to verify capture quality; if audio is fine, the issue is sync/transcription.
+
+RECORDING SHOWS INCORRECT (SHORT) DURATION AFTER SYNC:
+- The full recording is usually still intact on the device.
+- Force-quit and reopen, then Sync again.
+- Resync: Home > three-dot menu > "Resync" for a fresh transfer.
+- Export audio to verify the full duration is present.
+- Use Pocket Web USB-C sync (Settings > Pocket Web Sync / USB Mode, then app.heypocket.com over a data-capable USB-C cable) to bypass Bluetooth/Wi-Fi.
+
+POOR / CHOPPY RECORDING QUALITY (voice cutting in and out):
+- First verify the recording MODE and device position (Conversation = slider down, on the table; Call = slider up, attached to the phone's back — speakerphone not required).
+- Export the audio to check whether the raw audio itself is choppy (hardware) or only the transcript is wrong (transcription).
+- If raw audio is choppy across recordings, treat as a possible hardware mic issue and ask for a sample + escalate.
+
+DARK MODE AVAILABILITY:
+- Mobile app (iOS & Android): dark mode is supported.
+- Web app & Desktop app: dark mode is NOT yet available (in development).
+
+WEB & DESKTOP ACCESS:
+- Web: https://app.heypocket.com — sign in with the same account email; view recordings/transcripts/summaries after they sync.
+- Desktop app (macOS/Windows): best for recording virtual meetings (Zoom/Teams/Google Meet) because it captures system audio directly, including when using headphones.
+- A smartphone is still required for initial device setup and ongoing device management.
+
+DEVELOPER INTEGRATION (API, MCP, WEBHOOKS):
+- Pocket offers a public REST API, webhooks, and an MCP server (for Claude, Cursor, and other MCP-compatible assistants).
+- Personal API key: Settings > Developer > API Keys > generate a new key.
+- Organization-wide keys are a separate org-scoped surface and usually need org admin access.
+- Documented API surface (broad): recordings, search, tags, templates, organization endpoints, and webhooks. Send developers to the official Pocket developer docs for exact endpoints/schemas.
+- MCP endpoint: https://public.heypocketai.com/mcp  (e.g. claude mcp add pocket --transport http https://public.heypocketai.com/mcp --header "Authorization: Bearer pk_your_api_key_here")
+
+ORGANIZATION INVITES / TEAM ONBOARDING:
+- Org invites are sent by email. Admins can send a new invite (with a role where supported), and pending invites can be resent or revoked before acceptance.
+- The invitee accepts via the token in the invite email and joins with the assigned role.
+- For exact endpoints/schemas, refer to the Organization Invites page in the official developer docs. Don't guess about billing/seat limits — route for a confirmed answer.
+
+GEMINI SYNC / AI MODELS / STORAGE CLARIFICATIONS:
+- No subscription is required to use Pocket or to get transcriptions/summaries. There is NO separate "Gemini account sync" — Pocket uses enterprise AI models (including Gemini) on both the free Core plan and Pro.
+- 64GB internal storage is not user-replaceable; delete recordings to free space. Deleted items go to a 30-day Recycle Bin before permanent removal.
+- CLOUD history is 30 days on the free/Core plan; Pro = unlimited cloud history. The 30-day Recycle Bin (for deleted items) is a separate window from cloud retention. Recordings on the device are kept and can be re-imported anytime regardless of the cloud window.
