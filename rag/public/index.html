@@ -1,528 +1,311 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pocket Support — Draft Response Generator</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pocket Support Brain</title>
+<style>
+  :root{
+    --bg:#0a0b12; --bg2:#0f1120; --card:rgba(255,255,255,.045); --card-brd:rgba(255,255,255,.09);
+    --txt:#e9ecf5; --muted:#9aa3bd; --faint:#6a7292;
+    --a1:#7c5cff; --a2:#22d3ee; --a3:#f471b5; --ok:#34d399; --warn:#fbbf24; --err:#fb7185;
+    --radius:18px; --shadow:0 20px 60px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,sans-serif;
+    background:var(--bg); color:var(--txt); overflow-x:hidden; line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* animated aurora background */
+  .aurora{position:fixed;inset:0;z-index:-2;overflow:hidden;background:radial-gradient(120% 120% at 50% 0%,#12142a 0%,var(--bg) 60%)}
+  .aurora span{position:absolute;border-radius:50%;filter:blur(80px);opacity:.5;mix-blend-mode:screen;animation:float 22s ease-in-out infinite}
+  .aurora span:nth-child(1){width:520px;height:520px;background:var(--a1);top:-140px;left:-80px}
+  .aurora span:nth-child(2){width:480px;height:480px;background:var(--a2);top:-60px;right:-100px;animation-delay:-7s}
+  .aurora span:nth-child(3){width:420px;height:420px;background:var(--a3);top:220px;left:40%;animation-delay:-14s;opacity:.35}
+  @keyframes float{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(40px,50px) scale(1.1)}66%{transform:translate(-30px,20px) scale(.95)}}
+  .grain{position:fixed;inset:0;z-index:-1;opacity:.035;pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #0f1117;
-      color: #e4e4e7;
-      min-height: 100vh;
-    }
+  .wrap{max-width:960px;margin:0 auto;padding:28px 20px 80px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:26px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:13px}
+  .logo{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,var(--a1),var(--a2));display:grid;place-items:center;font-weight:800;font-size:20px;box-shadow:0 8px 24px rgba(124,92,255,.4);animation:pulse 4s ease-in-out infinite}
+  @keyframes pulse{50%{box-shadow:0 8px 34px rgba(34,211,238,.5)}}
+  .brand h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.02em}
+  .brand p{margin:0;font-size:12px;color:var(--muted)}
+  .health{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);background:var(--card);border:1px solid var(--card-brd);padding:8px 13px;border-radius:999px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--faint)}
+  .dot.ok{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+  .dot.bad{background:var(--err);box-shadow:0 0 10px var(--err)}
 
-    .container {
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 24px 16px;
-    }
+  .tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--card-brd);padding:6px;border-radius:14px;margin-bottom:24px;width:fit-content}
+  .tab{padding:9px 18px;border-radius:10px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;border:none;background:transparent;transition:.25s;display:flex;align-items:center;gap:7px}
+  .tab:hover{color:var(--txt)}
+  .tab.active{color:#fff;background:linear-gradient(135deg,rgba(124,92,255,.35),rgba(34,211,238,.25));box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 
-    header {
-      text-align: center;
-      margin-bottom: 32px;
-      padding-bottom: 24px;
-      border-bottom: 1px solid #27272a;
-    }
+  .panel{display:none;animation:rise .4s cubic-bezier(.2,.7,.3,1)}
+  .panel.active{display:block}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
-    header h1 {
-      font-size: 24px;
-      font-weight: 700;
-      color: #fff;
-      margin-bottom: 6px;
-    }
+  .card{background:var(--card);border:1px solid var(--card-brd);border-radius:var(--radius);padding:20px;backdrop-filter:blur(14px);box-shadow:var(--shadow)}
 
-    header p {
-      font-size: 14px;
-      color: #71717a;
-    }
+  textarea,input,select{width:100%;background:rgba(0,0,0,.28);border:1px solid var(--card-brd);border-radius:12px;color:var(--txt);padding:13px 15px;font-size:15px;font-family:inherit;resize:vertical;transition:.2s}
+  textarea:focus,input:focus,select:focus{outline:none;border-color:var(--a1);box-shadow:0 0 0 3px rgba(124,92,255,.18)}
+  label{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;display:block;margin:0 0 7px}
 
-    .input-section {
-      background: #18181b;
-      border: 1px solid #27272a;
-      border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 24px;
-    }
+  .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .seg{display:flex;background:rgba(0,0,0,.3);border:1px solid var(--card-brd);border-radius:10px;padding:4px}
+  .seg button{border:none;background:transparent;color:var(--muted);font-weight:600;font-size:13px;padding:7px 14px;border-radius:7px;cursor:pointer;transition:.2s}
+  .seg button.on{background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff}
 
-    .input-section label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      color: #a1a1aa;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 10px;
-    }
+  .btn{background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;border:none;border-radius:12px;padding:13px 22px;font-size:15px;font-weight:700;cursor:pointer;transition:.2s;box-shadow:0 8px 22px rgba(124,92,255,.32)}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(124,92,255,.42)}
+  .btn:active{transform:translateY(0)}
+  .btn[disabled]{opacity:.5;cursor:not-allowed;transform:none}
+  .btn.ghost{background:rgba(255,255,255,.06);box-shadow:none;color:var(--txt)}
 
-    textarea {
-      width: 100%;
-      min-height: 140px;
-      background: #0f1117;
-      border: 1px solid #3f3f46;
-      border-radius: 8px;
-      padding: 14px;
-      color: #e4e4e7;
-      font-size: 15px;
-      font-family: inherit;
-      line-height: 1.6;
-      resize: vertical;
-      transition: border-color 0.2s;
-    }
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .chip{font-size:13px;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid var(--card-brd);padding:8px 13px;border-radius:999px;cursor:pointer;transition:.2s}
+  .chip:hover{color:var(--txt);border-color:var(--a2);background:rgba(34,211,238,.08)}
 
-    textarea:focus {
-      outline: none;
-      border-color: #3b82f6;
-    }
+  .answer{margin-top:20px}
+  .answer .out{white-space:pre-wrap;font-size:15.5px;line-height:1.7}
+  .refs{margin-top:18px;border-top:1px solid var(--card-brd);padding-top:14px}
+  .ref{background:rgba(0,0,0,.22);border:1px solid var(--card-brd);border-radius:12px;padding:12px 14px;margin-top:9px;font-size:13px}
+  .ref .top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+  .ref .subj{font-weight:600;color:var(--txt)}
+  .ref .score{font-size:11px;color:var(--a2);background:rgba(34,211,238,.1);padding:3px 8px;border-radius:6px;white-space:nowrap}
+  .ref .q{color:var(--muted);margin-top:6px;max-height:0;overflow:hidden;transition:max-height .3s}
+  .ref.open .q{max-height:400px}
+  .ref a{color:var(--a2);text-decoration:none;font-size:12px}
 
-    textarea::placeholder { color: #52525b; }
+  .loader{display:none;align-items:center;gap:10px;color:var(--muted);font-size:14px;margin-top:18px}
+  .loader.on{display:flex}
+  .loader .d{display:flex;gap:4px}
+  .loader .d i{width:7px;height:7px;border-radius:50%;background:var(--a2);animation:bounce 1.2s infinite}
+  .loader .d i:nth-child(2){animation-delay:.15s}.loader .d i:nth-child(3){animation-delay:.3s}
+  @keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-7px);opacity:1}}
 
-    .instructions-area {
-      margin-top: 10px;
-    }
+  .kbgrid{display:grid;gap:12px;margin-top:16px}
+  .kbfile{background:var(--card);border:1px solid var(--card-brd);border-radius:14px;overflow:hidden;transition:.2s}
+  .kbfile:hover{border-color:rgba(124,92,255,.4)}
+  .kbfile .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:15px 17px;cursor:pointer}
+  .kbfile .nm{font-weight:600;font-size:14px}
+  .kbfile .meta{font-size:11px;color:var(--faint)}
+  .kbfile .body{max-height:0;overflow:hidden;transition:max-height .4s ease}
+  .kbfile.open .body{max-height:min(60vh,900px);overflow:auto}
+  .kbfile pre{margin:0;padding:0 17px 17px;white-space:pre-wrap;font-size:12.5px;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;line-height:1.6}
+  mark{background:rgba(251,191,36,.35);color:#fff;border-radius:3px}
 
-    .instructions-area textarea {
-      min-height: 80px;
-      font-size: 13px;
-      background: #0f1117;
-      border: 1px solid #3f3f46;
-      border-radius: 8px;
-      padding: 12px;
-      color: #a1a1aa;
-    }
+  .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+  .grow{flex:1;min-width:180px}
+  .hint{font-size:12px;color:var(--faint);margin-top:10px}
+  .hint.warn{color:var(--warn)}
+  #editor{min-height:52vh;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.65}
 
-    .instructions-area textarea:focus {
-      border-color: #f59e0b;
-      color: #e4e4e7;
-    }
-
-    .instructions-area textarea::placeholder { color: #3f3f46; }
-
-    .instructions-hint {
-      font-size: 11px;
-      color: #52525b;
-      margin-top: 6px;
-    }
-
-    .btn-row {
-      display: flex;
-      gap: 10px;
-      margin-top: 14px;
-    }
-
-    button {
-      padding: 10px 24px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      border: none;
-      transition: all 0.2s;
-    }
-
-    .btn-primary {
-      background: #3b82f6;
-      color: #fff;
-    }
-
-    .btn-primary:hover { background: #2563eb; }
-    .btn-primary:disabled { background: #1e3a5f; color: #6b7280; cursor: not-allowed; }
-
-    .btn-answer {
-      background: #8b5cf6;
-      color: #fff;
-    }
-
-    .btn-answer:hover { background: #7c3aed; }
-    .btn-answer:disabled { background: #3b1f6e; color: #6b7280; cursor: not-allowed; }
-
-    .btn-secondary {
-      background: #27272a;
-      color: #a1a1aa;
-      border: 1px solid #3f3f46;
-    }
-
-    .btn-secondary:hover { background: #3f3f46; color: #e4e4e7; }
-
-    .loading {
-      display: none;
-      align-items: center;
-      gap: 10px;
-      padding: 20px;
-      color: #a1a1aa;
-      font-size: 14px;
-    }
-
-    .loading.active { display: flex; }
-
-    .spinner {
-      width: 20px;
-      height: 20px;
-      border: 2px solid #3f3f46;
-      border-top-color: #3b82f6;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
-
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    .result-section {
-      display: none;
-    }
-
-    .result-section.active { display: block; }
-
-    .draft-box {
-      background: #18181b;
-      border: 1px solid #27272a;
-      border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 20px;
-    }
-
-    .draft-box h3 {
-      font-size: 13px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .draft-box h3.draft-title { color: #22c55e; }
-    .draft-box h3.answer-title { color: #8b5cf6; }
-
-    .draft-content {
-      background: #0f1117;
-      border: 1px solid #3f3f46;
-      border-radius: 8px;
-      padding: 16px;
-      font-size: 14px;
-      line-height: 1.7;
-      white-space: pre-wrap;
-      color: #d4d4d8;
-    }
-
-    .copy-btn {
-      margin-top: 12px;
-      padding: 8px 16px;
-      font-size: 13px;
-      background: #27272a;
-      color: #a1a1aa;
-      border: 1px solid #3f3f46;
-      border-radius: 6px;
-    }
-
-    .copy-btn:hover { background: #3f3f46; color: #fff; }
-    .copy-btn.copied { background: #166534; color: #22c55e; border-color: #22c55e; }
-
-    .references-box {
-      background: #18181b;
-      border: 1px solid #27272a;
-      border-radius: 12px;
-      padding: 20px;
-    }
-
-    .references-box h3 {
-      font-size: 13px;
-      font-weight: 600;
-      color: #a1a1aa;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 14px;
-    }
-
-    .ref-card {
-      background: #0f1117;
-      border: 1px solid #27272a;
-      border-radius: 8px;
-      padding: 14px;
-      margin-bottom: 10px;
-      transition: border-color 0.2s;
-    }
-
-    .ref-card:hover { border-color: #3f3f46; }
-
-    .ref-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-
-    .ref-subject {
-      font-size: 13px;
-      font-weight: 600;
-      color: #e4e4e7;
-    }
-
-    .ref-score {
-      font-size: 12px;
-      padding: 2px 8px;
-      border-radius: 4px;
-      font-weight: 600;
-    }
-
-    .ref-score.high { background: #14532d; color: #22c55e; }
-    .ref-score.medium { background: #422006; color: #f59e0b; }
-    .ref-score.low { background: #27272a; color: #71717a; }
-
-    .ref-question {
-      font-size: 12px;
-      color: #71717a;
-      margin-bottom: 6px;
-      line-height: 1.5;
-    }
-
-    .ref-answer {
-      font-size: 13px;
-      color: #a1a1aa;
-      line-height: 1.5;
-    }
-
-    .ref-meta {
-      margin-top: 8px;
-      font-size: 11px;
-      color: #52525b;
-      display: flex;
-      gap: 12px;
-    }
-
-    .ref-meta a {
-      color: #3b82f6;
-      text-decoration: none;
-    }
-
-    .ref-meta a:hover { text-decoration: underline; }
-
-    .stats {
-      text-align: center;
-      padding: 16px;
-      font-size: 12px;
-      color: #3f3f46;
-    }
-  </style>
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:#171a2b;border:1px solid var(--card-brd);color:var(--txt);padding:13px 20px;border-radius:12px;font-size:14px;box-shadow:var(--shadow);transition:.35s;z-index:50;opacity:0}
+  .toast.show{transform:translateX(-50%);opacity:1}
+  .toast.ok{border-color:var(--ok)}.toast.err{border-color:var(--err)}
+  .iconbtn{background:rgba(255,255,255,.06);border:1px solid var(--card-brd);color:var(--muted);border-radius:9px;padding:7px 11px;font-size:12px;cursor:pointer;transition:.2s}
+  .iconbtn:hover{color:var(--txt);border-color:var(--a2)}
+  .kbd{font-size:11px;color:var(--faint);background:rgba(255,255,255,.05);border:1px solid var(--card-brd);padding:2px 6px;border-radius:5px}
+</style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>Pocket Support — Draft Response Generator</h1>
-      <p>Paste a customer's question and get an accurate draft response based on real support conversations</p>
-    </header>
+<div class="aurora"><span></span><span></span><span></span></div>
+<div class="grain"></div>
 
-    <div class="input-section">
-      <label>Customer's Message / Your Question</label>
-      <textarea
-        id="customerMessage"
-        placeholder="Paste a customer's email for draft response, or type your own question for a quick answer...&#10;&#10;Example: My pocket won't turn on. I've tried charging it but the light doesn't come on at all."
-      ></textarea>
-      <label style="margin-top: 16px;">Instructions (optional)</label>
-      <div class="instructions-area open" id="instructionsArea">
-        <textarea
-          id="instructionsInput"
-          placeholder="e.g., Keep the tone professional and concise, focus on the refund policy..."
-        ></textarea>
-        <div class="instructions-hint">Guide the AI on tone, focus area, or specific details to include/exclude.</div>
-      </div>
-
-      <div class="btn-row">
-        <button class="btn-primary" id="generateBtn" onclick="generate('draft')">
-          Generate Draft Response
-        </button>
-        <button class="btn-answer" id="answerBtn" onclick="generate('answer')">
-          Quick Answer
-        </button>
-        <button class="btn-secondary" onclick="clearAll()">Clear</button>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">P</div>
+      <div>
+        <h1>Pocket Support Brain</h1>
+        <p>Ask · Browse · Edit — your team's living knowledge base</p>
       </div>
     </div>
+    <div class="health"><span class="dot" id="hdot"></span><span id="hstat">connecting…</span></div>
+  </header>
 
-    <div class="loading" id="loading">
-      <div class="spinner"></div>
-      <span>Finding similar questions & generating draft response...</span>
-    </div>
-
-    <div class="result-section" id="results">
-      <div class="draft-box">
-        <h3 id="resultTitle" class="draft-title">
-          <svg id="resultIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2">
-            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
-          </svg>
-          <span id="resultTitleText">Draft Response</span>
-        </h3>
-        <div class="draft-content" id="draftContent"></div>
-        <button class="copy-btn" id="copyBtn" onclick="copyDraft()">Copy to Clipboard</button>
-      </div>
-
-      <div class="references-box">
-        <h3>Similar Past Conversations (References)</h3>
-        <div id="referencesContainer"></div>
-      </div>
-    </div>
-
-    <div class="stats" id="stats"></div>
+  <div class="tabs">
+    <button class="tab active" data-tab="ask">✦ Ask</button>
+    <button class="tab" data-tab="browse">◫ Browse KB</button>
+    <button class="tab" data-tab="edit">✎ Edit KB</button>
   </div>
 
-  <script>
-    // Check health on load
-    fetch("/api/health")
-      .then((r) => {
-        if (!r.ok) throw new Error("Not ok");
-        return r.json();
-      })
-      .then((d) => {
-        document.getElementById("stats").textContent =
-          `Connected — ${d.documents} documents indexed`;
-      })
-      .catch(() => {
-        document.getElementById("stats").textContent = "Error connecting to server";
-      });
+  <!-- ASK -->
+  <section class="panel active" id="ask">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:14px">
+        <label style="margin:0">Customer message or question</label>
+        <div class="seg" id="mode">
+          <button class="on" data-mode="query">Draft reply</button>
+          <button data-mode="answer">Quick answer</button>
+        </div>
+      </div>
+      <textarea id="q" rows="4" placeholder="Paste a customer's message, or ask anything about Pocket…"></textarea>
+      <details style="margin-top:12px">
+        <summary style="cursor:pointer;color:var(--muted);font-size:13px">+ Extra instructions (optional)</summary>
+        <input id="instr" placeholder="e.g. keep it short, mention the setup video" style="margin-top:8px"/>
+      </details>
+      <div class="row" style="margin-top:14px;justify-content:space-between">
+        <span class="hint"><span class="kbd">⌘</span>/<span class="kbd">Ctrl</span> + <span class="kbd">Enter</span> to send</span>
+        <button class="btn" id="send">Generate ✦</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="loader" id="load"><div class="d"><i></i><i></i><i></i></div><span id="loadtxt">Searching the knowledge base…</span></div>
+      <div class="answer" id="ans" style="display:none">
+        <div class="row" style="justify-content:space-between">
+          <label style="margin:0">Suggested response</label>
+          <button class="iconbtn" id="copy">⧉ Copy</button>
+        </div>
+        <div class="out" id="out"></div>
+        <div class="refs" id="refs"></div>
+      </div>
+    </div>
+  </section>
 
-    async function generate(mode) {
-      const message = document.getElementById("customerMessage").value.trim();
-      if (message.length < 5) {
-        alert("Please enter a longer message.");
-        return;
-      }
+  <!-- BROWSE -->
+  <section class="panel" id="browse">
+    <div class="card">
+      <div class="toolbar">
+        <input class="grow" id="kbsearch" placeholder="🔍  Search across all knowledge files…"/>
+        <button class="iconbtn" id="expandall">Expand all</button>
+        <button class="iconbtn" id="collapseall">Collapse all</button>
+      </div>
+      <div class="kbgrid" id="kbgrid"></div>
+    </div>
+  </section>
 
-      const instructions = document.getElementById("instructionsInput").value.trim();
+  <!-- EDIT -->
+  <section class="panel" id="edit">
+    <div class="card">
+      <div class="toolbar">
+        <select id="filesel" class="grow"></select>
+        <button class="iconbtn" id="newfile">＋ New file</button>
+        <button class="btn" id="save">Save changes</button>
+      </div>
+      <textarea id="editor" placeholder="Select a file to edit…"></textarea>
+      <p class="hint" id="editnote">Edits save to the knowledge files on the server. To make them searchable in Ask, re-run <span class="kbd">npm run index</span> then re-upload to the vector store.</p>
+    </div>
+  </section>
+</div>
 
-      const draftBtn = document.getElementById("generateBtn");
-      const answerBtn = document.getElementById("answerBtn");
-      const loading = document.getElementById("loading");
-      const results = document.getElementById("results");
-      const loadingText = loading.querySelector("span");
+<div class="toast" id="toast"></div>
 
-      draftBtn.disabled = true;
-      answerBtn.disabled = true;
-      loading.classList.add("active");
-      results.classList.remove("active");
+<script>
+const $ = (s)=>document.querySelector(s);
+const api = (p,o)=>fetch(p,o).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j;});
+function toast(msg,kind){const t=$('#toast');t.textContent=msg;t.className='toast show '+(kind||'');setTimeout(()=>t.className='toast',2600);}
 
-      // Update loading text based on mode
-      if (mode === "answer") {
-        loadingText.textContent = "Finding answer...";
-      } else {
-        loadingText.textContent = "Finding similar questions & generating draft response...";
-      }
+/* Tabs */
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active'); $('#'+t.dataset.tab).classList.add('active');
+  if(t.dataset.tab==='browse') loadKB();
+  if(t.dataset.tab==='edit') loadFileList();
+});
 
-      // Update result title based on mode
-      const titleEl = document.getElementById("resultTitle");
-      const titleText = document.getElementById("resultTitleText");
-      const titleIcon = document.getElementById("resultIcon");
-      if (mode === "answer") {
-        titleEl.className = "answer-title";
-        titleText.textContent = "Answer";
-        titleIcon.setAttribute("stroke", "#8b5cf6");
-      } else {
-        titleEl.className = "draft-title";
-        titleText.textContent = "Draft Response";
-        titleIcon.setAttribute("stroke", "#22c55e");
-      }
+/* Health */
+api('/api/health').then(h=>{
+  const ok=h.status==='ok';
+  $('#hdot').className='dot '+(ok?'ok':'bad');
+  $('#hstat').textContent=(h.documents||0).toLocaleString()+' docs · '+(h.backend||h.status);
+}).catch(()=>{$('#hdot').className='dot bad';$('#hstat').textContent='offline';});
 
-      const endpoint = mode === "answer" ? "/api/answer" : "/api/query";
+/* Ask */
+let mode='query';
+document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#mode button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); mode=b.dataset.mode;
+});
+const examples=["My Pocket won't pair with the app","Do I need speakerphone to record a phone call?","How long are recordings kept in the cloud?","Firmware update is stuck at 0%","How do I combine two recordings?","What's the difference between Free and Pro?"];
+$('#chips').innerHTML=examples.map(e=>`<span class="chip">${e}</span>`).join('');
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{$('#q').value=c.textContent;send();});
 
-      try {
-        const res = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message, instructions: instructions || undefined }),
-        });
+async function send(){
+  const message=$('#q').value.trim();
+  if(message.length<5){toast('Type a bit more first','err');return;}
+  const instructions=$('#instr').value.trim();
+  $('#send').disabled=true; $('#ans').style.display='none'; $('#load').classList.add('on');
+  $('#loadtxt').textContent = mode==='query'?'Drafting a grounded reply…':'Finding the answer…';
+  try{
+    const r=await api('/api/'+mode,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,instructions:instructions||undefined})});
+    const text=r.answer||r.draft||r.reply||r.response||(typeof r==='string'?r:JSON.stringify(r,null,2));
+    $('#out').textContent=text;
+    const refs=r.references||r.sources||[];
+    $('#refs').innerHTML=refs.length?('<label>References ('+refs.length+')</label>'+refs.map(f=>`
+      <div class="ref"><div class="top"><span class="subj">${esc(f.subject||f.url||'source')}</span>${f.score!=null?`<span class="score">${(f.score*100).toFixed(0)}% match</span>`:''}</div>
+      ${f.question?`<div class="q">${esc((f.question||'').slice(0,400))}</div>`:''}
+      ${f.url?`<a href="${f.url}" target="_blank" rel="noopener">open source →</a>`:''}</div>`).join('')):'';
+    document.querySelectorAll('.ref').forEach(el=>el.onclick=()=>el.classList.toggle('open'));
+    $('#ans').style.display='block';
+  }catch(e){ toast(e.message,'err'); $('#out').textContent='⚠ '+e.message; $('#refs').innerHTML=''; $('#ans').style.display='block'; }
+  finally{ $('#send').disabled=false; $('#load').classList.remove('on'); }
+}
+$('#send').onclick=send;
+$('#q').addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter')send();});
+$('#copy').onclick=()=>{navigator.clipboard.writeText($('#out').textContent);toast('Copied to clipboard','ok');};
 
-        if (!res.ok) {
-          let errorMsg = `Server error (${res.status})`;
-          try {
-            const err = await res.json();
-            errorMsg = err.error || errorMsg;
-          } catch (parseErr) {
-            // Response wasn't JSON (e.g., Vercel HTML error page)
-            const text = await res.text().catch(() => "");
-            if (text.length > 0 && text.length < 200) errorMsg = text;
-          }
-          throw new Error(errorMsg);
-        }
+/* Browse */
+let kbCache=[];
+async function loadKB(){
+  if(kbCache.length){return;}
+  const {files}=await api('/api/kb/list');
+  const full=await Promise.all(files.map(async f=>({...f,content:(await api('/api/kb/get?name='+encodeURIComponent(f.name))).content})));
+  kbCache=full; renderKB('');
+}
+function renderKB(term){
+  const q=term.toLowerCase();
+  $('#kbgrid').innerHTML=kbCache.map((f,i)=>{
+    const hit=!q||f.content.toLowerCase().includes(q)||f.name.toLowerCase().includes(q);
+    if(!hit)return '';
+    let body=esc(f.content);
+    if(q){const re=new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');body=body.replace(re,'<mark>$1</mark>');}
+    return `<div class="kbfile" data-i="${i}">
+      <div class="hd"><span class="nm">${esc(f.name)}</span><span class="meta">${(f.size/1024).toFixed(1)} KB</span></div>
+      <div class="body"><pre>${body}</pre></div></div>`;
+  }).join('')||'<p class="hint">No matches.</p>';
+  document.querySelectorAll('.kbfile .hd').forEach(h=>h.onclick=()=>h.parentElement.classList.toggle('open'));
+  if(q)document.querySelectorAll('.kbfile').forEach(el=>el.classList.add('open'));
+}
+$('#kbsearch').addEventListener('input',e=>renderKB(e.target.value));
+$('#expandall').onclick=()=>document.querySelectorAll('.kbfile').forEach(el=>el.classList.add('open'));
+$('#collapseall').onclick=()=>document.querySelectorAll('.kbfile').forEach(el=>el.classList.remove('open'));
 
-        const data = await res.json();
+/* Edit */
+async function loadFileList(){
+  const {files}=await api('/api/kb/list');
+  const cur=$('#filesel').value;
+  $('#filesel').innerHTML=files.map(f=>`<option value="${f.name}">${f.name}</option>`).join('');
+  if(cur&&files.find(f=>f.name===cur))$('#filesel').value=cur; else loadFile();
+}
+async function loadFile(){
+  const name=$('#filesel').value; if(!name)return;
+  try{const {content}=await api('/api/kb/get?name='+encodeURIComponent(name));$('#editor').value=content;}
+  catch(e){toast(e.message,'err');}
+}
+$('#filesel').onchange=loadFile;
+$('#newfile').onclick=()=>{
+  const name=prompt('New file name (letters/numbers/._- and .txt):','pocket-new-notes.txt');
+  if(!name)return;
+  if(!/^[A-Za-z0-9._-]+\.(txt|md)$/.test(name)){toast('Invalid name','err');return;}
+  const o=document.createElement('option');o.value=name;o.textContent=name;$('#filesel').appendChild(o);$('#filesel').value=name;$('#editor').value='';toast('New file — add content and Save','ok');
+};
+$('#save').onclick=async()=>{
+  const name=$('#filesel').value; const content=$('#editor').value;
+  if(!name){toast('Pick or name a file','err');return;}
+  $('#save').disabled=true;
+  try{const r=await api('/api/kb/save',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,content})});toast('Saved '+name+' ('+r.bytes+' bytes)','ok');kbCache=[];loadFileList();}
+  catch(e){toast(e.message,'err');$('#editnote').classList.add('warn');$('#editnote').textContent='⚠ '+e.message;}
+  finally{$('#save').disabled=false;}
+};
+$('#editor').addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='s'){e.preventDefault();$('#save').click();}});
 
-        // Display result
-        const responseText = mode === "answer" ? data.answer : data.draftResponse;
-        document.getElementById("draftContent").textContent = responseText;
-
-        // Display references
-        const container = document.getElementById("referencesContainer");
-        container.innerHTML = "";
-
-        data.references.forEach((ref) => {
-          const scorePercent = (ref.score * 100).toFixed(0);
-          const scoreClass =
-            ref.score > 0.55 ? "high" : ref.score > 0.40 ? "medium" : "low";
-
-          const card = document.createElement("div");
-          card.className = "ref-card";
-          card.innerHTML = `
-            <div class="ref-header">
-              <span class="ref-subject">${escapeHtml(ref.subject)}</span>
-              <span class="ref-score ${scoreClass}">${scorePercent}% match</span>
-            </div>
-            ${ref.question ? `<div class="ref-question">${escapeHtml(ref.question)}</div>` : ""}
-            <div class="ref-answer">${escapeHtml(ref.answer)}</div>
-            <div class="ref-meta">
-              <span>by ${escapeHtml(ref.answeredBy)}</span>
-              ${ref.url ? `<a href="${ref.url}" target="_blank">View thread</a>` : ""}
-            </div>
-          `;
-          container.appendChild(card);
-        });
-
-        results.classList.add("active");
-      } catch (err) {
-        alert("Error: " + err.message);
-      } finally {
-        draftBtn.disabled = false;
-        answerBtn.disabled = false;
-        loading.classList.remove("active");
-      }
-    }
-
-    function copyDraft() {
-      const text = document.getElementById("draftContent").textContent;
-      navigator.clipboard.writeText(text).then(() => {
-        const btn = document.getElementById("copyBtn");
-        btn.textContent = "Copied!";
-        btn.classList.add("copied");
-        setTimeout(() => {
-          btn.textContent = "Copy to Clipboard";
-          btn.classList.remove("copied");
-        }, 2000);
-      });
-    }
-
-    function clearAll() {
-      document.getElementById("customerMessage").value = "";
-      document.getElementById("results").classList.remove("active");
-      document.getElementById("draftContent").textContent = "";
-      document.getElementById("referencesContainer").innerHTML = "";
-    }
-
-    function escapeHtml(text) {
-      const el = document.createElement("span");
-      el.textContent = text || "";
-      return el.innerHTML;
-    }
-
-    // Ctrl+Enter = Draft, Shift+Enter = Quick Answer
-    document.getElementById("customerMessage").addEventListener("keydown", (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-        e.preventDefault();
-        generate("draft");
-      }
-      if (e.shiftKey && e.key === "Enter" && !e.ctrlKey && !e.metaKey) {
-        e.preventDefault();
-        generate("answer");
-      }
-    });
-  </script>
+function esc(s){return (s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+</script>
 </body>
 </html>

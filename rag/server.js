@@ -1,7 +1,7 @@
 const express = require("express");
 const path = require("path");
 const fs = require("fs");
-const { query, answerQuestion, getDocumentCount } = require("./rag-engine");
+const { query, answerQuestion, getDocumentCount, getSearchBackend } = require("./rag-engine");
 
 require("./env");
 
@@ -53,7 +53,11 @@ app.get("/api/health", async (req, res) => {
     if (!healthy) {
       console.warn("HEALTH ALERT: 0 documents indexed — vector store may be empty or unreachable");
     }
-    res.json({ status: healthy ? "ok" : "degraded", documents: count });
+    res.json({
+      status: healthy ? "ok" : "degraded",
+      documents: count,
+      backend: getSearchBackend(),
+    });
   } catch (err) {
     console.error("Health check error:", err.message);
     res.json({ status: "error", documents: 0, error: err.message });
@@ -105,6 +109,60 @@ app.post("/api/answer", rateLimit, async (req, res) => {
   } catch (err) {
     console.error("Error:", err.message);
     res.status(500).json({ error: err.message });
+  }
+});
+
+// ── Knowledge Base browse/edit API ──────────────────────────────────────────
+const KB_DIR = path.join(__dirname, "knowledge");
+
+function safeKbPath(name) {
+  if (!name || !/^[A-Za-z0-9._-]+\.(txt|md)$/.test(name)) return null;
+  const p = path.join(KB_DIR, name);
+  if (!p.startsWith(KB_DIR + path.sep)) return null; // block path traversal
+  return p;
+}
+
+// List KB files with metadata
+app.get("/api/kb/list", (req, res) => {
+  try {
+    const files = fs.readdirSync(KB_DIR)
+      .filter((f) => /\.(txt|md)$/.test(f) && f !== "README.txt")
+      .map((f) => {
+        const st = fs.statSync(path.join(KB_DIR, f));
+        return { name: f, size: st.size, modified: st.mtimeMs };
+      })
+      .sort((a, b) => b.modified - a.modified);
+    res.json({ files });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Get one KB file's content
+app.get("/api/kb/get", (req, res) => {
+  const p = safeKbPath(req.query.name);
+  if (!p) return res.status(400).json({ error: "Invalid file name" });
+  try {
+    res.json({ name: req.query.name, content: fs.readFileSync(p, "utf-8") });
+  } catch (err) {
+    res.status(404).json({ error: "Not found" });
+  }
+});
+
+// Save a KB file (create or overwrite). NOTE: on serverless deploys the FS is
+// read-only/ephemeral — editing persists only when running locally.
+app.put("/api/kb/save", (req, res) => {
+  const { name, content } = req.body || {};
+  const p = safeKbPath(name);
+  if (!p) return res.status(400).json({ error: "Invalid file name (use letters/numbers/._- and a .txt/.md extension)" });
+  if (typeof content !== "string") return res.status(400).json({ error: "content (string) required" });
+  try {
+    fs.writeFileSync(p, content, "utf-8");
+    res.json({ ok: true, name, bytes: Buffer.byteLength(content, "utf8") });
+  } catch (err) {
+    res.status(500).json({
+      error: "Save failed. On a serverless deploy the filesystem is read-only — run the server locally to edit the KB. (" + err.message + ")",
+    });
   }
 });
 

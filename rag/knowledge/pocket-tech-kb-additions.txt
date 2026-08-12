@@ -136,6 +136,49 @@ ORGANIZATION INVITES / TEAM ONBOARDING:
 - The invitee accepts via the token in the invite email and joins with the assigned role.
 - For exact endpoints/schemas, refer to the Organization Invites page in the official developer docs. Don't guess about billing/seat limits — route for a confirmed answer.
 
+PLANS, PRICING & FEATURE TIERS (from the live app's plan comparison, Aug 2026):
+There are now THREE tiers: Free, Pro, and Enterprise.
+- FREE ($0, "free for everyone"):
+  - Unlimited transcription (STANDARD accuracy)
+  - Ask Pocket AI chat: 2 messages per day
+  - Unlimited summaries, saved for 30 days
+  - Unlimited todos and task-app integrations
+  - Mind maps
+  - Exports: plain text only
+- PRO ($19.99/month, or $199/year billed yearly = ~$16.59/mo, "Save ~17%"). Everything in Free, plus:
+  - Unlimited summaries, saved FOREVER
+  - HIGHEST accuracy transcription (and better non-English quality)
+  - Auto-detects speaker names
+  - Unlimited Ask Pocket
+  - Access to the most capable AI models
+  - Daily highlights and home-screen widgets
+  - Custom templates and summary regeneration
+  - Unlimited todos and advanced integrations
+  - File attachments
+  - Mind map export
+  - Full export formats and audio downloads
+- ENTERPRISE (custom pricing, "Talk to Sales"). Everything in Pro, plus:
+  - Custom workflows, webhook integrations
+  - Advanced security & audit capabilities
+  - SAML SSO and centralized billing
+  - Priority support and onboarding
+  - Unlimited regenerations, bulk exports, data control
+  - Admin controls, roles, and recording access
+  - BAA availability and deployment support
+KEY CORRECTION: Free and Pro do NOT have the same transcription quality. Free = standard accuracy; Pro = highest accuracy. Privacy protections are the same across tiers.
+Subscribe/cancel through the App Store / Google Play (or the website for non-Apple payment). Manage plan in the app: Settings > General.
+
+ASK POCKET (AI CHAT over your recordings):
+- Sidebar > "Ask Pocket" (or /app/ask on web). Chat with AI across your recordings/summaries.
+- Free tier is limited to 2 messages/day; Pro is unlimited.
+- Has a model/mode selector (e.g. "Thinking") and suggested prompts like "Summarize key decisions from recent meetings", "List action items assigned to me", "What were the main topics discussed this week?". Keeps chat history; ⇧⌘O starts a new chat.
+
+WEB APP LAYOUT & SETTINGS MAP (app.heypocket.com):
+- Left sidebar: Search, Home, Todos, Ask Pocket, Folders (create/collapse), Help & feedback, and a settings gear by your name.
+- Home: recordings list with Sync, Filter (by Date / Recorded By / Labels), and Download/Export.
+- Settings sections: General (profile, subscription/plan, Bulk Export, Delete account), Team, Summary, Storage Management, Connections (integrations/calendar), Support, Developers (API keys), Sign Out.
+- Account deletion: Settings > General > Danger Zone > Delete account (schedules data for deletion).
+
 GEMINI SYNC / AI MODELS / STORAGE CLARIFICATIONS:
 - No subscription is required to use Pocket or to get transcriptions/summaries. There is NO separate "Gemini account sync" — Pocket uses enterprise AI models (including Gemini) on both the free Core plan and Pro.
 - 64GB internal storage is not user-replaceable; delete recordings to free space. Deleted items go to a 30-day Recycle Bin before permanent removal.

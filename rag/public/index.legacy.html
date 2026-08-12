@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pocket Support — Draft Response Generator</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f1117;
+      color: #e4e4e7;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px 16px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid #27272a;
+    }
+
+    header h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 14px;
+      color: #71717a;
+    }
+
+    .input-section {
+      background: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .input-section label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #a1a1aa;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      background: #0f1117;
+      border: 1px solid #3f3f46;
+      border-radius: 8px;
+      padding: 14px;
+      color: #e4e4e7;
+      font-size: 15px;
+      font-family: inherit;
+      line-height: 1.6;
+      resize: vertical;
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #3b82f6;
+    }
+
+    textarea::placeholder { color: #52525b; }
+
+    .instructions-area {
+      margin-top: 10px;
+    }
+
+    .instructions-area textarea {
+      min-height: 80px;
+      font-size: 13px;
+      background: #0f1117;
+      border: 1px solid #3f3f46;
+      border-radius: 8px;
+      padding: 12px;
+      color: #a1a1aa;
+    }
+
+    .instructions-area textarea:focus {
+      border-color: #f59e0b;
+      color: #e4e4e7;
+    }
+
+    .instructions-area textarea::placeholder { color: #3f3f46; }
+
+    .instructions-hint {
+      font-size: 11px;
+      color: #52525b;
+      margin-top: 6px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button {
+      padding: 10px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: #3b82f6;
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: #2563eb; }
+    .btn-primary:disabled { background: #1e3a5f; color: #6b7280; cursor: not-allowed; }
+
+    .btn-answer {
+      background: #8b5cf6;
+      color: #fff;
+    }
+
+    .btn-answer:hover { background: #7c3aed; }
+    .btn-answer:disabled { background: #3b1f6e; color: #6b7280; cursor: not-allowed; }
+
+    .btn-secondary {
+      background: #27272a;
+      color: #a1a1aa;
+      border: 1px solid #3f3f46;
+    }
+
+    .btn-secondary:hover { background: #3f3f46; color: #e4e4e7; }
+
+    .loading {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 20px;
+      color: #a1a1aa;
+      font-size: 14px;
+    }
+
+    .loading.active { display: flex; }
+
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 2px solid #3f3f46;
+      border-top-color: #3b82f6;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .result-section {
+      display: none;
+    }
+
+    .result-section.active { display: block; }
+
+    .draft-box {
+      background: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .draft-box h3 {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .draft-box h3.draft-title { color: #22c55e; }
+    .draft-box h3.answer-title { color: #8b5cf6; }
+
+    .draft-content {
+      background: #0f1117;
+      border: 1px solid #3f3f46;
+      border-radius: 8px;
+      padding: 16px;
+      font-size: 14px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      color: #d4d4d8;
+    }
+
+    .copy-btn {
+      margin-top: 12px;
+      padding: 8px 16px;
+      font-size: 13px;
+      background: #27272a;
+      color: #a1a1aa;
+      border: 1px solid #3f3f46;
+      border-radius: 6px;
+    }
+
+    .copy-btn:hover { background: #3f3f46; color: #fff; }
+    .copy-btn.copied { background: #166534; color: #22c55e; border-color: #22c55e; }
+
+    .references-box {
+      background: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .references-box h3 {
+      font-size: 13px;
+      font-weight: 600;
+      color: #a1a1aa;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 14px;
+    }
+
+    .ref-card {
+      background: #0f1117;
+      border: 1px solid #27272a;
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 10px;
+      transition: border-color 0.2s;
+    }
+
+    .ref-card:hover { border-color: #3f3f46; }
+
+    .ref-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .ref-subject {
+      font-size: 13px;
+      font-weight: 600;
+      color: #e4e4e7;
+    }
+
+    .ref-score {
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .ref-score.high { background: #14532d; color: #22c55e; }
+    .ref-score.medium { background: #422006; color: #f59e0b; }
+    .ref-score.low { background: #27272a; color: #71717a; }
+
+    .ref-question {
+      font-size: 12px;
+      color: #71717a;
+      margin-bottom: 6px;
+      line-height: 1.5;
+    }
+
+    .ref-answer {
+      font-size: 13px;
+      color: #a1a1aa;
+      line-height: 1.5;
+    }
+
+    .ref-meta {
+      margin-top: 8px;
+      font-size: 11px;
+      color: #52525b;
+      display: flex;
+      gap: 12px;
+    }
+
+    .ref-meta a {
+      color: #3b82f6;
+      text-decoration: none;
+    }
+
+    .ref-meta a:hover { text-decoration: underline; }
+
+    .stats {
+      text-align: center;
+      padding: 16px;
+      font-size: 12px;
+      color: #3f3f46;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Pocket Support — Draft Response Generator</h1>
+      <p>Paste a customer's question and get an accurate draft response based on real support conversations</p>
+    </header>
+
+    <div class="input-section">
+      <label>Customer's Message / Your Question</label>
+      <textarea
+        id="customerMessage"
+        placeholder="Paste a customer's email for draft response, or type your own question for a quick answer...&#10;&#10;Example: My pocket won't turn on. I've tried charging it but the light doesn't come on at all."
+      ></textarea>
+      <label style="margin-top: 16px;">Instructions (optional)</label>
+      <div class="instructions-area open" id="instructionsArea">
+        <textarea
+          id="instructionsInput"
+          placeholder="e.g., Keep the tone professional and concise, focus on the refund policy..."
+        ></textarea>
+        <div class="instructions-hint">Guide the AI on tone, focus area, or specific details to include/exclude.</div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" id="generateBtn" onclick="generate('draft')">
+          Generate Draft Response
+        </button>
+        <button class="btn-answer" id="answerBtn" onclick="generate('answer')">
+          Quick Answer
+        </button>
+        <button class="btn-secondary" onclick="clearAll()">Clear</button>
+      </div>
+    </div>
+
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <span>Finding similar questions & generating draft response...</span>
+    </div>
+
+    <div class="result-section" id="results">
+      <div class="draft-box">
+        <h3 id="resultTitle" class="draft-title">
+          <svg id="resultIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+          </svg>
+          <span id="resultTitleText">Draft Response</span>
+        </h3>
+        <div class="draft-content" id="draftContent"></div>
+        <button class="copy-btn" id="copyBtn" onclick="copyDraft()">Copy to Clipboard</button>
+      </div>
+
+      <div class="references-box">
+        <h3>Similar Past Conversations (References)</h3>
+        <div id="referencesContainer"></div>
+      </div>
+    </div>
+
+    <div class="stats" id="stats"></div>
+  </div>
+
+  <script>
+    // Check health on load
+    fetch("/api/health")
+      .then((r) => {
+        if (!r.ok) throw new Error("Not ok");
+        return r.json();
+      })
+      .then((d) => {
+        document.getElementById("stats").textContent =
+          `Connected — ${d.documents} documents indexed`;
+      })
+      .catch(() => {
+        document.getElementById("stats").textContent = "Error connecting to server";
+      });
+
+    async function generate(mode) {
+      const message = document.getElementById("customerMessage").value.trim();
+      if (message.length < 5) {
+        alert("Please enter a longer message.");
+        return;
+      }
+
+      const instructions = document.getElementById("instructionsInput").value.trim();
+
+      const draftBtn = document.getElementById("generateBtn");
+      const answerBtn = document.getElementById("answerBtn");
+      const loading = document.getElementById("loading");
+      const results = document.getElementById("results");
+      const loadingText = loading.querySelector("span");
+
+      draftBtn.disabled = true;
+      answerBtn.disabled = true;
+      loading.classList.add("active");
+      results.classList.remove("active");
+
+      // Update loading text based on mode
+      if (mode === "answer") {
+        loadingText.textContent = "Finding answer...";
+      } else {
+        loadingText.textContent = "Finding similar questions & generating draft response...";
+      }
+
+      // Update result title based on mode
+      const titleEl = document.getElementById("resultTitle");
+      const titleText = document.getElementById("resultTitleText");
+      const titleIcon = document.getElementById("resultIcon");
+      if (mode === "answer") {
+        titleEl.className = "answer-title";
+        titleText.textContent = "Answer";
+        titleIcon.setAttribute("stroke", "#8b5cf6");
+      } else {
+        titleEl.className = "draft-title";
+        titleText.textContent = "Draft Response";
+        titleIcon.setAttribute("stroke", "#22c55e");
+      }
+
+      const endpoint = mode === "answer" ? "/api/answer" : "/api/query";
+
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message, instructions: instructions || undefined }),
+        });
+
+        if (!res.ok) {
+          let errorMsg = `Server error (${res.status})`;
+          try {
+            const err = await res.json();
+            errorMsg = err.error || errorMsg;
+          } catch (parseErr) {
+            // Response wasn't JSON (e.g., Vercel HTML error page)
+            const text = await res.text().catch(() => "");
+            if (text.length > 0 && text.length < 200) errorMsg = text;
+          }
+          throw new Error(errorMsg);
+        }
+
+        const data = await res.json();
+
+        // Display result
+        const responseText = mode === "answer" ? data.answer : data.draftResponse;
+        document.getElementById("draftContent").textContent = responseText;
+
+        // Display references
+        const container = document.getElementById("referencesContainer");
+        container.innerHTML = "";
+
+        data.references.forEach((ref) => {
+          const scorePercent = (ref.score * 100).toFixed(0);
+          const scoreClass =
+            ref.score > 0.55 ? "high" : ref.score > 0.40 ? "medium" : "low";
+
+          const card = document.createElement("div");
+          card.className = "ref-card";
+          card.innerHTML = `
+            <div class="ref-header">
+              <span class="ref-subject">${escapeHtml(ref.subject)}</span>
+              <span class="ref-score ${scoreClass}">${scorePercent}% match</span>
+            </div>
+            ${ref.question ? `<div class="ref-question">${escapeHtml(ref.question)}</div>` : ""}
+            <div class="ref-answer">${escapeHtml(ref.answer)}</div>
+            <div class="ref-meta">
+              <span>by ${escapeHtml(ref.answeredBy)}</span>
+              ${ref.url ? `<a href="${ref.url}" target="_blank">View thread</a>` : ""}
+            </div>
+          `;
+          container.appendChild(card);
+        });
+
+        results.classList.add("active");
+      } catch (err) {
+        alert("Error: " + err.message);
+      } finally {
+        draftBtn.disabled = false;
+        answerBtn.disabled = false;
+        loading.classList.remove("active");
+      }
+    }
+
+    function copyDraft() {
+      const text = document.getElementById("draftContent").textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById("copyBtn");
+        btn.textContent = "Copied!";
+        btn.classList.add("copied");
+        setTimeout(() => {
+          btn.textContent = "Copy to Clipboard";
+          btn.classList.remove("copied");
+        }, 2000);
+      });
+    }
+
+    function clearAll() {
+      document.getElementById("customerMessage").value = "";
+      document.getElementById("results").classList.remove("active");
+      document.getElementById("draftContent").textContent = "";
+      document.getElementById("referencesContainer").innerHTML = "";
+    }
+
+    function escapeHtml(text) {
+      const el = document.createElement("span");
+      el.textContent = text || "";
+      return el.innerHTML;
+    }
+
+    // Ctrl+Enter = Draft, Shift+Enter = Quick Answer
+    document.getElementById("customerMessage").addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        generate("draft");
+      }
+      if (e.shiftKey && e.key === "Enter" && !e.ctrlKey && !e.metaKey) {
+        e.preventDefault();
+        generate("answer");
+      }
+    });
+  </script>
+</body>
+</html>

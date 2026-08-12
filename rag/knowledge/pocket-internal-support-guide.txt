@@ -198,7 +198,7 @@ IMPORTANT NOTES:
 - Latest app downloads and platform docs live at https://docs.heypocketai.com/ (download page: https://docs.heypocketai.com/docs/getting-started/download-app). Ask users on old versions to update from here.
 - Pocket Web app: https://app.heypocket.com — view/manage/export recordings from a computer and sync over USB-C. Order tracking: https://heypocket.com/pages/order-tracking
 - Advanced/developer users can connect Pocket via MCP: add server https://public.heypocketai.com/mcp with an Authorization Bearer of their Pocket API key (pk_...). Example: claude mcp add pocket --transport http https://public.heypocketai.com/mcp --header "Authorization: Bearer pk_your_api_key_here"
-- Free and Pro have SAME transcription quality and privacy protections
+- Privacy protections are the SAME on Free and Pro. Transcription ACCURACY differs: Free = standard accuracy; Pro = highest accuracy (and better non-English quality, auto speaker-name detection). Confirmed in the live app's plan comparison.
 - Export formats: TXT, DOCX, PDF
 - Bulk export is Pro-only feature
 - "Describe your change" at bottom of recording allows summary customization
