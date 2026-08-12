@@ -1,3 +1,5 @@
+const fs = require("fs");
+const path = require("path");
 const OpenAI = require("openai");
 
 require("./env");
@@ -6,6 +8,13 @@ const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_ANON_KEY;
+const INDEX_FILE = path.join(__dirname, "vector-index.json");
+const USE_LOCAL_INDEX = process.env.USE_LOCAL_INDEX === "true";
+
+let localIndexCache = null;
+let searchBackend = null;
+let backendResolved = false;
+let useLocalBackend = USE_LOCAL_INDEX;
 
 function assertSupabaseConfig() {
   if (!SUPABASE_URL || !SUPABASE_KEY) {
@@ -20,6 +29,107 @@ const CHAT_MODEL = "gpt-4.1-mini";
 const TOP_K = 10;
 const REF_TOP_K = 5;
 const MIN_SIMILARITY = 0.35;
+
+// ─── Local index fallback (when Supabase is unreachable) ───────
+
+function loadLocalIndex() {
+  if (localIndexCache) return localIndexCache;
+  if (!fs.existsSync(INDEX_FILE)) {
+    throw new Error(
+      `Local vector index not found at ${INDEX_FILE}. Run: npm run index`
+    );
+  }
+  console.log("Loading local vector index...");
+  localIndexCache = JSON.parse(fs.readFileSync(INDEX_FILE, "utf8"));
+  console.log(`Local index loaded: ${localIndexCache.length} documents`);
+  return localIndexCache;
+}
+
+function cosineSimilarity(a, b) {
+  let dot = 0;
+  let normA = 0;
+  let normB = 0;
+  for (let i = 0; i < a.length; i++) {
+    dot += a[i] * b[i];
+    normA += a[i] * a[i];
+    normB += b[i] * b[i];
+  }
+  return dot / (Math.sqrt(normA) * Math.sqrt(normB));
+}
+
+function keywordScore(docKeywords, queryKeywords) {
+  if (!queryKeywords.length) return 0;
+  const set = new Set(docKeywords || []);
+  const hits = queryKeywords.filter((kw) => set.has(kw)).length;
+  return hits / queryKeywords.length;
+}
+
+function searchSimilarLocal(queryEmbedding, queryKeywords, topK) {
+  const index = loadLocalIndex();
+  const scored = [];
+
+  for (const doc of index) {
+    const semanticScore = cosineSimilarity(queryEmbedding, doc.embedding);
+    if (semanticScore < MIN_SIMILARITY) continue;
+    const kwScore = keywordScore(doc.keywords, queryKeywords);
+    const score = semanticScore * 0.75 + kwScore * 0.25;
+    scored.push({ doc, semanticScore, kwScore, score });
+  }
+
+  scored.sort((a, b) => b.score - a.score);
+  return scored.slice(0, topK).map(({ doc, semanticScore, kwScore, score }) => ({
+    id: doc.id,
+    subject: doc.subject,
+    question: doc.question,
+    answer: doc.answer,
+    answeredBy: doc.answeredBy,
+    followUps: doc.followUps || [],
+    url: doc.url,
+    source: doc.source,
+    keywords: doc.keywords || [],
+    semanticScore,
+    kwScore,
+    score,
+  }));
+}
+
+async function canReachSupabase() {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return false;
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/support_documents?select=id&limit=1`,
+      {
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`,
+        },
+        signal: AbortSignal.timeout(5000),
+      }
+    );
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+async function resolveBackend() {
+  if (backendResolved) return useLocalBackend;
+  if (USE_LOCAL_INDEX) {
+    useLocalBackend = true;
+  } else {
+    useLocalBackend = !(await canReachSupabase());
+    if (useLocalBackend) {
+      console.warn("Supabase unreachable — falling back to local vector-index.json");
+    }
+  }
+  backendResolved = true;
+  searchBackend = useLocalBackend ? "local" : "supabase";
+  return useLocalBackend;
+}
+
+function getSearchBackend() {
+  return searchBackend || (USE_LOCAL_INDEX ? "local" : "unknown");
+}
 
 // ─── Supabase helpers ──────────────────────────────────────────
 
@@ -44,6 +154,10 @@ async function supabaseRPC(fnName, params) {
 }
 
 async function getDocumentCount() {
+  if (await resolveBackend()) {
+    return loadLocalIndex().length;
+  }
+
   assertSupabaseConfig();
   const res = await fetch(
     `${SUPABASE_URL}/rest/v1/support_documents?select=id&limit=1`,
@@ -107,6 +221,10 @@ function getQueryKeywords(query) {
 async function searchSimilar(query, topK = TOP_K) {
   const queryEmbedding = await getQueryEmbedding(query);
   const queryKeywords = getQueryKeywords(query);
+
+  if (await resolveBackend()) {
+    return searchSimilarLocal(queryEmbedding, queryKeywords, topK);
+  }
 
   const results = await supabaseRPC("search_documents", {
     query_embedding: JSON.stringify(queryEmbedding),
@@ -288,4 +406,12 @@ async function query(customerMessage, instructions) {
   };
 }
 
-module.exports = { getDocumentCount, searchSimilar, generateResponse, generateAnswer, query, answerQuestion };
+module.exports = {
+  getDocumentCount,
+  getSearchBackend,
+  searchSimilar,
+  generateResponse,
+  generateAnswer,
+  query,
+  answerQuestion,
+};
